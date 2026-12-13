@@ -3,8 +3,8 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: verifying
-stopped_at: Completed quick 261209-aut (auto fix proposals)
-last_updated: "2026-12-09T13:49:24.574Z"
+stopped_at: Completed quick 261213-n24 (marketing-only frontend mode)
+last_updated: "2026-12-13T10:44:34.695Z"
 last_activity: 2026-12-09
 progress:
   total_phases: 6
@@ -157,6 +157,7 @@ Recent decisions affecting current work:
 | 261210-ctm | Analytics page: scanner activity charts | GET /api/v1/analytics/overview (org-scoped, days 30/90/180, UTC buckets, null median, outcomes, current hotspots, AI sums, static-check verdicts); /analytics page with hand-written SVG charts + hidden tables; sidebar entry; docs/API_CONTRACTS.md | 25fa4e0, 8f5e6e5, dae775f | complete: backend gates (ruff, format, mypy, alembic check, pytest 1684 passed); frontend vitest 243/243, tsc/eslint clean; browser/dark-mode visuals not checked |
 | 261210-eod | Scroll-driven /product walkthrough | ProductDemo autoplay transport removed; pinned at lg and scrubbed by scroll across 9 stages; clicks scroll to stage (Lenis-aware scrollPageTo); Back/Next fallback below lg and under reduced motion; pinSpacing fix for flex parent; active-pill contrast fix | 6b4c65c | complete: tsc/eslint clean, vitest 245/245, Playwright site + public-to-app 5 passed 2 skipped, headless 1440x900 scroll walk checked |
 | 261213-ldi | /product CI/CD run, 3D problem scatter, closing merge ring | Two-lane CI run (GitHub Actions available, Jenkins/GitLab planned) scrubbed by scroll; three.js scatter-to-queue in problem section; 3D merge ring closed by scroll; shared ScrollScene + scene kit (redesigned into distinct compositions; ink CI band, authority table, centred close) | 7382ba2, d42a505, f754b03 | complete: tsc/eslint clean, vitest 248/248, next build ok, Playwright site 5 passed 1 skipped, headless 1440x900 screenshots checked |
+| 261213-n24 | Marketing-only frontend mode for Vercel | NEXT_PUBLIC_APP_ENABLED=false: app routes redirect to /product, /api rewrite off, sign-in CTAs hidden, primary CTA becomes walkthrough | 0537165 | complete: tsc/eslint clean, vitest 258/258, next build ok in both modes, live check of marketing build (307s to /product, /api 404, 0 /login links) |
 
 ## Deferred Items
 
@@ -166,6 +167,6 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-12-09T13:49:24.535Z
-Stopped at: Completed quick 261213-ldi (/product CI/CD run and 3D scenes)
+Last session: 2026-12-13T10:44:34.690Z
+Stopped at: Completed quick 261213-n24 (marketing-only frontend mode)
 Resume file: None
