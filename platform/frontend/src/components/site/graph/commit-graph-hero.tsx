@@ -70,8 +70,8 @@ function HeroCopy({ children }: { children?: ReactNode }) {
         className="site-enter max-w-md text-lg leading-7 text-muted-foreground"
         style={{ animationDelay: "90ms" }}
       >
-        Scan your GitHub repositories, let a model propose a fix for each finding, check it in a
-        disposable container, and open the pull request only when you approve it.
+        Scan your GitHub repositories, let a model propose a fix for each finding, check it with
+        deterministic guards, and open the pull request only when you approve it.
       </p>
       <div
         className="site-enter flex flex-wrap items-center gap-x-6 gap-y-3"

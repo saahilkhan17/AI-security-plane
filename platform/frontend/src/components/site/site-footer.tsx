@@ -19,7 +19,7 @@ export function SiteFooter() {
         <div className="flex flex-col gap-4">
           <SiteBrand />
           <p className="max-w-sm text-sm leading-6 text-muted-foreground">
-            Findings, model-proposed fixes checked in disposable containers, and pull requests
+            Findings, model-proposed fixes checked by deterministic guards, and pull requests
             opened only on your approval.
           </p>
         </div>

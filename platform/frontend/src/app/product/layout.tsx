@@ -18,11 +18,11 @@ export const metadata: Metadata = {
     template: "%s | AI Security Plane",
   },
   description:
-    "Scan your GitHub repositories, let a model propose a fix for each finding, check it in a disposable container, and open the pull request only when you approve it.",
+    "Scan your GitHub repositories, let a model propose a fix for each finding, check it with deterministic guards, and open the pull request only when you approve it.",
   openGraph: {
     title: "AI Security Plane",
     description:
-      "Findings, model-proposed fixes checked in disposable containers, and pull requests opened only on your approval.",
+      "Findings, model-proposed fixes checked by deterministic guards, and pull requests opened only on your approval.",
     type: "website",
     images: ["/og/product.png"],
   },
