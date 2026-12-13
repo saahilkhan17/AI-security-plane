@@ -41,7 +41,7 @@ function MockShell({ children }: { children: ReactNode }) {
   return (
     <div
       aria-hidden="true"
-      className="flex h-56 flex-col justify-center gap-2.5 overflow-hidden rounded-[14px] border bg-[var(--ink-100)] p-4"
+      className="flex h-48 flex-col justify-center gap-2.5 overflow-hidden border-b bg-[var(--ink-100)] p-5 group-data-[pinned=true]/hs:h-40 group-data-[pinned=true]/hs:py-3"
     >
       {children}
     </div>
@@ -281,16 +281,19 @@ export default function ProductPage() {
 
       <ProductDemo />
 
-      {/* Capabilities: a sideways pass over the real surfaces */}
+      {/* Capabilities: a sideways pass over the real surfaces, each a card with its text inside */}
       <section aria-labelledby="capabilities-heading" className="border-b">
         <HorizontalScroll
-          className="py-24 lg:py-28"
+          className="py-24 lg:py-16 lg:data-[pinned=true]:py-8"
           header={
-            <div className="mx-auto flex w-full max-w-7xl flex-col gap-5 px-4 pb-14 sm:px-6 lg:flex-row lg:items-end lg:justify-between">
-              <SectionHeading id="capabilities-heading">
-                Capabilities, in the interface they live in
-              </SectionHeading>
-              <p className="max-w-sm text-[15px] leading-6 text-muted-foreground">
+            <div className="mx-auto grid w-full max-w-7xl grid-cols-1 gap-5 px-4 pb-12 sm:px-6 lg:grid-cols-12 lg:items-end lg:pb-10 group-data-[pinned=true]/hs:pb-6">
+              {/* Pinned, the heading drops to one line so the whole section fits the screen. */}
+              <div className="lg:col-span-7 group-data-[pinned=true]/hs:[&_h2]:text-4xl">
+                <SectionHeading id="capabilities-heading">
+                  Capabilities, in the interface they live in
+                </SectionHeading>
+              </div>
+              <p className="max-w-md text-[15px] leading-6 text-muted-foreground lg:col-span-4 lg:col-start-9">
                 Not a feature list. The actual surfaces you work in, from connecting a repository
                 to merging its fix.
               </p>
@@ -300,14 +303,14 @@ export default function ProductPage() {
           {CAPABILITIES.map((capability, index) => (
             <article
               key={capability.title}
-              className="flex flex-col gap-5 lg:w-[26rem] lg:shrink-0"
+              className="flex flex-col overflow-hidden rounded-[14px] border bg-card lg:w-[26rem] lg:shrink-0"
             >
               {capability.visual}
-              <div className="flex flex-col gap-2">
+              <div className="flex flex-1 flex-col gap-2 p-6 group-data-[pinned=true]/hs:p-5">
                 <span className="site-data text-xs text-muted-foreground">
                   {String(index + 1).padStart(2, "0")} / {String(CAPABILITIES.length).padStart(2, "0")}
                 </span>
-                <h3 className="text-lg leading-7 font-medium">{capability.title}</h3>
+                <h3 className="text-lg leading-7 font-medium text-balance">{capability.title}</h3>
                 <p className="text-[15px] leading-6 text-muted-foreground">{capability.body}</p>
               </div>
             </article>

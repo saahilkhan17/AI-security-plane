@@ -45,8 +45,8 @@ const LABEL_PRIORITY: Record<string, number> = {
 /** Stem lengths: fix-lane labels alternate between two rows a full chip height apart. */
 const STEM_SHORT = 12;
 const STEM_LONG = 40;
-/** The log ticker (48px) plus breathing room: no label chip may hang below this line. */
-const TICKER_CLEARANCE = 60;
+/** No label chip may hang below this many px above the graph box's bottom edge. */
+const BOTTOM_CLEARANCE = 12;
 
 const DOT: Record<GraphNode["kind"], string> = {
   commit: "bg-[var(--ink-800)]",
@@ -82,10 +82,10 @@ export function GetStartedLink({ className }: { className?: string }) {
 
 function HeroCopy({ children }: { children?: ReactNode }) {
   return (
-    <div className="relative z-10 flex max-w-4xl flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <h1
         id="hero-heading"
-        className="site-enter max-w-[15ch] text-[2.75rem] leading-[1.02] font-medium tracking-[-0.035em] text-balance sm:text-6xl lg:max-w-[20ch] lg:text-[4.25rem]"
+        className="site-enter max-w-[15ch] text-[2.5rem] leading-[1.04] font-medium tracking-[-0.035em] text-balance sm:text-[3.5rem] lg:text-[3.25rem] xl:text-[4.25rem]"
       >
         Secure your code. Automate the path to remediation.
       </h1>
@@ -123,6 +123,7 @@ function HeroCopy({ children }: { children?: ReactNode }) {
 export function CommitGraphHero() {
   const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
+  const graphRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const labelRefs = useRef(new Map<string, HTMLDivElement>());
   const detected = useSyncExternalStore(subscribeNoop, readMode, readServerMode);
@@ -136,7 +137,8 @@ export function CommitGraphHero() {
     const canvas = canvasRef.current;
     const stage = stageRef.current;
     const section = sectionRef.current;
-    if (!canvas || !stage || !section) return;
+    const graph = graphRef.current;
+    if (!canvas || !stage || !section || !graph) return;
 
     let scene: GraphScene | null = null;
     let cancelled = false;
@@ -154,8 +156,8 @@ export function CommitGraphHero() {
         const s = scene;
 
         const narrow = () => stage.clientWidth < 768;
-        // Labels hang below their node; keep them clear of the log ticker at the fold.
-        const LABEL_FLOOR = 128;
+        // Fix-lane labels hang below their node: leave room for stem and chip in the box.
+        const LABEL_FLOOR = 76;
         // Chip widths only change with breakpoint and font load: measure then, not per frame.
         const widths = new Map<string, number>();
         const chips = new Map<string, HTMLElement>();
@@ -167,7 +169,7 @@ export function CommitGraphHero() {
           }
         };
         s.onFrame(() => {
-          const maxY = stage.clientHeight - LABEL_FLOOR;
+          const maxY = graph.clientHeight - LABEL_FLOOR;
           const projected = s.projected().map((p) => {
             const node = GRAPH_NODES.find((n) => n.id === p.id);
             const below = node?.lane === "fix";
@@ -188,8 +190,8 @@ export function CommitGraphHero() {
               stem: p.stem,
               priority: LABEL_PRIORITY[p.id] ?? 0,
             })),
-            stage.clientWidth,
-            { floor: stage.clientHeight - TICKER_CLEARANCE },
+            graph.clientWidth,
+            { floor: graph.clientHeight - BOTTOM_CLEARANCE },
           );
           for (const p of projected) {
             const el = labelRefs.current.get(p.id);
@@ -204,14 +206,14 @@ export function CommitGraphHero() {
         });
 
         const resize = () => {
-          s.resize(stage.clientWidth, stage.clientHeight);
+          s.resize(graph.clientWidth, graph.clientHeight);
           measure();
         };
         void document.fonts.ready.then(() => {
           if (!cancelled) measure();
         });
         const ro = new ResizeObserver(resize);
-        ro.observe(stage);
+        ro.observe(graph);
         resize();
         cleanups.push(() => ro.disconnect());
 
@@ -242,7 +244,7 @@ export function CommitGraphHero() {
 
         const onPointer = (event: PointerEvent) => {
           if (narrow()) return;
-          const rect = stage.getBoundingClientRect();
+          const rect = graph.getBoundingClientRect();
           s.setPointer(
             ((event.clientX - rect.left) / rect.width) * 2 - 1,
             ((event.clientY - rect.top) / rect.height) * 2 - 1,
@@ -297,62 +299,69 @@ export function CommitGraphHero() {
         ref={stageRef}
         className="sticky top-16 flex h-[calc(100svh-4rem)] flex-col overflow-hidden"
       >
-        <canvas
-          ref={canvasRef}
-          aria-hidden="true"
-          className="absolute inset-0 size-full"
-          data-testid="commit-graph"
-        />
+        <div className="mx-auto flex min-h-0 w-full max-w-7xl flex-1 flex-col gap-8 px-4 pt-16 sm:px-6 lg:flex-row lg:items-center lg:gap-12 lg:pt-0">
+          <div className="shrink-0 lg:w-[30rem] xl:w-[36rem]">
+            <HeroCopy>{description}</HeroCopy>
+          </div>
+          {/* Bleeds to the viewport edge on the right (both sides below lg); fades in on its left at lg. */}
+          <div
+            ref={graphRef}
+            className="relative -mx-4 min-h-40 flex-1 self-stretch sm:-mx-6 lg:mx-0 lg:-mr-[max(1.5rem,calc((100vw-80rem)/2+1.5rem))] lg:[mask-image:linear-gradient(to_right,transparent,black_18%)]"
+          >
+            <canvas
+              ref={canvasRef}
+              aria-hidden="true"
+              className="absolute inset-0 size-full"
+              data-testid="commit-graph"
+            />
 
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-          {GRAPH_NODES.map((node) => {
-            const below = node.lane === "fix";
-            // Fix-lane nodes sit close together: alternate their labels in two rows.
-            const lowered = below && FIX_NODE_IDS.indexOf(node.id) % 2 === 1;
-            const secondary = node.id === "scope" || node.id === "rescan" || node.id === "repo";
-            return (
-              <div
-                key={node.id}
-                ref={(el) => {
-                  if (el) labelRefs.current.set(node.id, el);
-                  else labelRefs.current.delete(node.id);
-                }}
-                data-reached="pending"
-                className={cn(
-                  "group/label absolute top-0 left-0 opacity-0 transition-opacity duration-500 ease-[var(--site-ease-out)] data-[fits=false]:invisible data-[reached=false]:opacity-35 data-[reached=true]:opacity-100",
-                  secondary && "max-md:hidden",
-                )}
-              >
-                <div
-                  className={cn(
-                    "absolute left-0 flex -translate-x-1/2 flex-col items-center",
-                    below ? "top-6" : "bottom-6 flex-col-reverse",
-                  )}
-                >
-                  <span
-                    className="w-px bg-[var(--ink-300)]"
-                    style={{ height: lowered ? STEM_LONG : STEM_SHORT }}
-                  />
-                  <span
-                    data-chip
-                    className="mt-1 mb-1 flex items-center gap-1.5 rounded-md bg-[var(--ink-50)]/85 px-2 py-1 whitespace-nowrap"
-                  >
-                    <span className={cn("size-2 shrink-0 rounded-full", DOT[node.kind])} />
-                    <span className="text-[13px] leading-4 font-medium">{node.title}</span>
-                    {LABEL_META.has(node.id) && (
-                      <span className="site-data hidden text-xs leading-4 text-muted-foreground sm:inline">
-                        {node.meta}
-                      </span>
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+              {GRAPH_NODES.map((node) => {
+                const below = node.lane === "fix";
+                // Fix-lane nodes sit close together: alternate their labels in two rows.
+                const lowered = below && FIX_NODE_IDS.indexOf(node.id) % 2 === 1;
+                const secondary = node.id === "scope" || node.id === "rescan" || node.id === "repo";
+                return (
+                  <div
+                    key={node.id}
+                    ref={(el) => {
+                      if (el) labelRefs.current.set(node.id, el);
+                      else labelRefs.current.delete(node.id);
+                    }}
+                    data-reached="pending"
+                    className={cn(
+                      "group/label absolute top-0 left-0 opacity-0 transition-opacity duration-500 ease-[var(--site-ease-out)] data-[fits=false]:invisible data-[reached=false]:opacity-35 data-[reached=true]:opacity-100",
+                      secondary && "max-md:hidden",
                     )}
-                  </span>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-        <div className="relative mx-auto w-full max-w-7xl flex-1 px-4 pt-16 sm:px-6 sm:pt-14 lg:pt-20">
-          <HeroCopy>{description}</HeroCopy>
+                  >
+                    <div
+                      className={cn(
+                        "absolute left-0 flex -translate-x-1/2 flex-col items-center",
+                        below ? "top-6" : "bottom-6 flex-col-reverse",
+                      )}
+                    >
+                      <span
+                        className="w-px bg-[var(--ink-300)]"
+                        style={{ height: lowered ? STEM_LONG : STEM_SHORT }}
+                      />
+                      <span
+                        data-chip
+                        className="mt-1 mb-1 flex items-center gap-1.5 rounded-md bg-[var(--ink-50)]/85 px-2 py-1 whitespace-nowrap"
+                      >
+                        <span className={cn("size-2 shrink-0 rounded-full", DOT[node.kind])} />
+                        <span className="text-[13px] leading-4 font-medium">{node.title}</span>
+                        {LABEL_META.has(node.id) && (
+                          <span className="site-data hidden text-xs leading-4 text-muted-foreground sm:inline">
+                            {node.meta}
+                          </span>
+                        )}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
         </div>
 
         <p className="pointer-events-none absolute inset-x-0 top-4 mx-auto w-full max-w-7xl px-4 text-right text-xs text-muted-foreground sm:px-6">

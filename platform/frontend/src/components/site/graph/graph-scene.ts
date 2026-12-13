@@ -273,16 +273,8 @@ export function createGraphScene(canvas: HTMLCanvasElement): GraphScene {
       lookAt.z + distance,
     );
     camera.lookAt(lookAt);
-    // Shift the frame so the graph sits right of and below the headline.
-    if (narrow) {
-      // Phones: the copy fills the top, so the graph sits in the lower third.
-      camera.setViewOffset(width, height, 0, -height * 0.3, width, height);
-    } else {
-      // Squarer landscape screens (tablets, 4:3 laptops) give the copy less room to the
-      // graph's left, so sink the graph further to keep it clear of the CTAs.
-      const sink = Math.min(0.42, 0.3 + Math.max(0, 1.6 - wide) * 0.45);
-      camera.setViewOffset(width, height, -width * 0.2, -height * sink, width, height);
-    }
+    // The graph has its own box beside or below the copy, so frame it centred.
+    camera.clearViewOffset();
     camera.updateProjectionMatrix();
   };
 
