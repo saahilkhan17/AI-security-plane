@@ -58,7 +58,7 @@ function NavLink({
       onClick={onNavigate}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "inline-flex min-h-11 items-center gap-2 text-sm transition-colors duration-200",
+        "inline-flex min-h-11 items-center gap-2 text-sm whitespace-nowrap transition-colors duration-200",
         active ? "text-foreground" : "text-muted-foreground hover:text-foreground",
         className,
       )}
@@ -85,27 +85,31 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b bg-[var(--ink-50)]">
       <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
-        <Link href="/product" aria-label="AI Security Plane overview" className="min-w-0">
+        <Link
+          href="/product"
+          aria-label="AI Security Plane overview"
+          className="flex min-h-11 min-w-0 items-center"
+        >
           <SiteBrand />
         </Link>
 
-        <nav aria-label="Site" className="hidden items-center gap-7 md:flex">
+        <nav aria-label="Site" className="hidden items-center gap-8 lg:flex">
           {NAV_LINKS.map((link) => (
             <NavLink key={link.href} {...link} active={isActive(link.href)} />
           ))}
         </nav>
 
         {appEnabled && (
-          <div className="hidden items-center gap-5 md:flex">
+          <div className="hidden shrink-0 items-center gap-5 lg:flex">
             <Link
               href="/login"
-              className="inline-flex min-h-11 items-center text-sm text-muted-foreground transition-colors duration-200 hover:text-foreground"
+              className="inline-flex min-h-11 items-center text-sm whitespace-nowrap text-muted-foreground transition-colors duration-200 hover:text-foreground"
             >
               Sign in
             </Link>
             <Link
               href="/login"
-              className="inline-flex h-9 items-center rounded-[8px] bg-[var(--ink-950)] px-3.5 text-sm font-medium text-[var(--ink-50)] transition-colors duration-200 hover:bg-[var(--ink-800)]"
+              className="inline-flex h-9 items-center rounded-[8px] whitespace-nowrap bg-[var(--ink-950)] px-3.5 text-sm font-medium text-[var(--ink-50)] transition-colors duration-200 hover:bg-[var(--ink-800)]"
             >
               Get started
             </Link>
@@ -115,7 +119,7 @@ export function SiteHeader() {
         <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
           <SheetTrigger
             render={<Button variant="ghost" size="icon" aria-label="Open menu" />}
-            className="md:hidden"
+            className="lg:hidden"
           >
             <Menu aria-hidden="true" />
           </SheetTrigger>
@@ -139,7 +143,7 @@ export function SiteHeader() {
                   <Link
                     href="/login"
                     onClick={() => setMenuOpen(false)}
-                    className="inline-flex min-h-11 items-center text-base text-muted-foreground transition-colors duration-200 hover:text-foreground"
+                    className="inline-flex min-h-11 items-center pl-3.5 text-base text-muted-foreground transition-colors duration-200 hover:text-foreground"
                   >
                     Sign in
                   </Link>

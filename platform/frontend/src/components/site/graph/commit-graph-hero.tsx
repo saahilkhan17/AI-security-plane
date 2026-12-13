@@ -6,6 +6,7 @@ import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 
+import { layoutLabels } from "@/components/site/graph/label-layout";
 import { LogTicker } from "@/components/site/log-ticker";
 import {
   readMode,
@@ -29,6 +30,23 @@ import { GraphFallback } from "./graph-fallback";
 import type { GraphScene } from "./graph-scene";
 
 gsap.registerPlugin(ScrollTrigger);
+
+/** When chips collide, the higher number stays: the story's beats outrank its bookkeeping. */
+const LABEL_PRIORITY: Record<string, number> = {
+  finding: 10,
+  merge: 9,
+  proposal: 8,
+  tests: 7,
+  scan: 6,
+  repo: 3,
+  scope: 2,
+  rescan: 1,
+};
+/** Stem lengths: fix-lane labels alternate between two rows a full chip height apart. */
+const STEM_SHORT = 12;
+const STEM_LONG = 40;
+/** The log ticker (48px) plus breathing room: no label chip may hang below this line. */
+const TICKER_CLEARANCE = 60;
 
 const DOT: Record<GraphNode["kind"], string> = {
   commit: "bg-[var(--ink-800)]",
@@ -138,17 +156,60 @@ export function CommitGraphHero() {
         const narrow = () => stage.clientWidth < 768;
         // Labels hang below their node; keep them clear of the log ticker at the fold.
         const LABEL_FLOOR = 128;
+        // Chip widths only change with breakpoint and font load: measure then, not per frame.
+        const widths = new Map<string, number>();
+        const chips = new Map<string, HTMLElement>();
+        const measure = () => {
+          for (const [id, el] of labelRefs.current) {
+            const chip = el.querySelector<HTMLElement>("[data-chip]");
+            if (chip) chips.set(id, chip);
+            widths.set(id, chip?.offsetWidth ?? 0);
+          }
+        };
         s.onFrame(() => {
           const maxY = stage.clientHeight - LABEL_FLOOR;
-          for (const p of s.projected()) {
+          const projected = s.projected().map((p) => {
+            const node = GRAPH_NODES.find((n) => n.id === p.id);
+            const below = node?.lane === "fix";
+            return {
+              ...p,
+              y: Math.min(p.y, maxY),
+              below,
+              stem: below && FIX_NODE_IDS.indexOf(p.id) % 2 === 1 ? STEM_LONG : STEM_SHORT,
+            };
+          });
+          const placements = layoutLabels(
+            projected.map((p) => ({
+              id: p.id,
+              x: p.x,
+              y: p.y,
+              width: widths.get(p.id) ?? 0,
+              below: p.below,
+              stem: p.stem,
+              priority: LABEL_PRIORITY[p.id] ?? 0,
+            })),
+            stage.clientWidth,
+            { floor: stage.clientHeight - TICKER_CLEARANCE },
+          );
+          for (const p of projected) {
             const el = labelRefs.current.get(p.id);
             if (!el) continue;
-            el.style.transform = `translate3d(${p.x}px, ${Math.min(p.y, maxY)}px, 0)`;
+            const place = placements.get(p.id);
+            el.style.transform = `translate3d(${p.x}px, ${p.y}px, 0)`;
             el.dataset.reached = String(p.reached);
+            el.dataset.fits = String(place?.visible ?? false);
+            const chip = chips.get(p.id);
+            if (chip) chip.style.transform = `translateX(${place?.shift ?? 0}px)`;
           }
         });
 
-        const resize = () => s.resize(stage.clientWidth, stage.clientHeight);
+        const resize = () => {
+          s.resize(stage.clientWidth, stage.clientHeight);
+          measure();
+        };
+        void document.fonts.ready.then(() => {
+          if (!cancelled) measure();
+        });
         const ro = new ResizeObserver(resize);
         ro.observe(stage);
         resize();
@@ -258,7 +319,7 @@ export function CommitGraphHero() {
                 }}
                 data-reached="pending"
                 className={cn(
-                  "group/label absolute top-0 left-0 opacity-0 transition-opacity duration-500 ease-[var(--site-ease-out)] data-[reached=false]:opacity-35 data-[reached=true]:opacity-100",
+                  "group/label absolute top-0 left-0 opacity-0 transition-opacity duration-500 ease-[var(--site-ease-out)] data-[fits=false]:invisible data-[reached=false]:opacity-35 data-[reached=true]:opacity-100",
                   secondary && "max-md:hidden",
                 )}
               >
@@ -269,9 +330,13 @@ export function CommitGraphHero() {
                   )}
                 >
                   <span
-                    className={cn("w-px bg-[var(--ink-300)]", lowered ? "h-7" : "h-3")}
+                    className="w-px bg-[var(--ink-300)]"
+                    style={{ height: lowered ? STEM_LONG : STEM_SHORT }}
                   />
-                  <span className="mt-1 mb-1 flex items-center gap-1.5 rounded-md bg-[var(--ink-50)]/85 px-2 py-1 whitespace-nowrap">
+                  <span
+                    data-chip
+                    className="mt-1 mb-1 flex items-center gap-1.5 rounded-md bg-[var(--ink-50)]/85 px-2 py-1 whitespace-nowrap"
+                  >
                     <span className={cn("size-2 shrink-0 rounded-full", DOT[node.kind])} />
                     <span className="text-[13px] leading-4 font-medium">{node.title}</span>
                     {LABEL_META.has(node.id) && (
@@ -286,7 +351,7 @@ export function CommitGraphHero() {
           })}
         </div>
 
-        <div className="relative mx-auto w-full max-w-7xl flex-1 px-4 pt-12 sm:px-6 lg:pt-20">
+        <div className="relative mx-auto w-full max-w-7xl flex-1 px-4 pt-16 sm:px-6 sm:pt-14 lg:pt-20">
           <HeroCopy>{description}</HeroCopy>
         </div>
 

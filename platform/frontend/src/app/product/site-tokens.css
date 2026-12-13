@@ -193,3 +193,24 @@ html.lenis body {
     transition-duration: 0.01ms;
   }
 }
+
+/* Horizontal scrollers (pipeline diagram, workflow file, demo tabs): fade the right
+   edge while more content waits off-screen, so a hard cut never reads as clipping.
+   The mask lives only inside a scroll-driven animation: when nothing overflows the
+   timeline is inactive and no mask applies; at the end of the scroll it clears.
+   Browsers without scroll timelines show the plain scroller. */
+@keyframes site-scroll-x-fade {
+  0%,
+  96% {
+    mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+  }
+  100% {
+    mask-image: none;
+  }
+}
+@supports (animation-timeline: scroll()) {
+  .aiscp-site .site-scroll-x {
+    animation: site-scroll-x-fade linear both;
+    animation-timeline: scroll(self inline);
+  }
+}

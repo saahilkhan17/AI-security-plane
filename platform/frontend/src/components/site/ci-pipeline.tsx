@@ -265,7 +265,7 @@ export function CiPipeline() {
           </span>
         </div>
 
-        <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+        <div className="site-scroll-x -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
           <div ref={diagramRef} className="relative aspect-[1000/320] min-w-[68rem]">
             <svg
               aria-hidden="true"
@@ -290,7 +290,7 @@ export function CiPipeline() {
         </figcaption>
       </figure>
 
-      <div className="grid gap-12 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
         <div className="flex flex-col gap-4 lg:col-span-7">
           <div
             role="tablist"
@@ -354,7 +354,7 @@ export function CiPipeline() {
                 </span>
               )}
             </div>
-            <pre className="site-data overflow-x-auto p-4 text-xs leading-5 text-[var(--ink-200)]">
+            <pre className="site-data site-scroll-x overflow-x-auto p-4 text-xs leading-5 text-[var(--ink-200)]">
               <code>{provider.snippet}</code>
             </pre>
           </div>

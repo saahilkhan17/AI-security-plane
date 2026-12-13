@@ -27,7 +27,7 @@ const ROWS: { action: string; holder: Holder }[] = [
 export function AuthorityTable() {
   return (
     <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-      <table className="w-full min-w-[36rem] border-collapse text-left">
+      <table className="w-full border-collapse text-left sm:min-w-[36rem]">
         <caption className="sr-only">
           Who holds each decision: the model, the platform, or you
         </caption>
@@ -37,9 +37,13 @@ export function AuthorityTable() {
               Decision
             </th>
             {HOLDERS.map((h) => (
-              <th key={h.id} scope="col" className="w-24 pb-5 text-center align-bottom sm:w-28">
-                <span className="block text-xl leading-7 font-medium">{h.name}</span>
-                <span className="block text-sm font-normal text-muted-foreground">{h.note}</span>
+              <th key={h.id} scope="col" className="w-16 pb-5 text-center align-bottom sm:w-28">
+                <span className="block text-base leading-6 font-medium sm:text-xl sm:leading-7">
+                  {h.name}
+                </span>
+                <span className="hidden text-sm font-normal text-muted-foreground sm:block">
+                  {h.note}
+                </span>
               </th>
             ))}
           </tr>
@@ -47,7 +51,7 @@ export function AuthorityTable() {
         <tbody>
           {ROWS.map((row) => (
             <tr key={row.action} className="border-b last:border-b-0">
-              <th scope="row" className="py-4 pr-6 text-[15px] leading-6 font-normal sm:text-base">
+              <th scope="row" className="py-4 pr-3 text-sm leading-6 font-normal sm:pr-6 sm:text-base">
                 {row.action}
               </th>
               {HOLDERS.map((h) => {

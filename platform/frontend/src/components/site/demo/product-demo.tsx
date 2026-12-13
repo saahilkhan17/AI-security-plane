@@ -178,7 +178,7 @@ export function ProductDemo() {
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-14 sm:px-6 lg:py-20">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex max-w-2xl flex-col gap-3">
-            <h2 id="demo-heading" className="text-3xl leading-9 font-medium tracking-tight">
+            <h2 id="demo-heading" className="text-3xl leading-9 font-medium tracking-tight text-balance">
               Walk the full path, hands on
             </h2>
             <p className="text-base leading-7 text-muted-foreground">
@@ -241,7 +241,7 @@ export function ProductDemo() {
             />
           </div>
           <div
-            className="flex shrink-0 gap-1.5 overflow-x-auto px-4 pt-3"
+            className="site-scroll-x flex shrink-0 gap-1.5 overflow-x-auto px-4 pt-3"
             role="group"
             aria-label="Demonstration stages"
           >
@@ -270,7 +270,7 @@ export function ProductDemo() {
           {/* Three panels */}
           <div
             className={cn(
-              "grid lg:grid-cols-12 lg:divide-x lg:divide-[var(--border)]",
+              "grid grid-cols-1 lg:grid-cols-12 lg:divide-x lg:divide-[var(--border)]",
               scrubbing && "mt-3 min-h-0 flex-1 [&>*]:min-h-0 [&>*]:overflow-y-auto",
             )}
           >

@@ -68,7 +68,7 @@ export function HorizontalScroll({
       {header}
       <div
         ref={trackRef}
-        className="grid gap-6 px-4 sm:px-6 md:grid-cols-2 group-data-[pinned=true]/hs:flex group-data-[pinned=true]/hs:w-max group-data-[pinned=true]/hs:gap-8 group-data-[pinned=true]/hs:pr-[20vw] lg:px-[max(1.5rem,calc((100vw-80rem)/2+1.5rem))]"
+        className="grid grid-cols-1 gap-6 px-4 sm:px-6 md:grid-cols-2 group-data-[pinned=true]/hs:flex group-data-[pinned=true]/hs:w-max group-data-[pinned=true]/hs:gap-8 group-data-[pinned=true]/hs:pr-[20vw] lg:px-[max(1.5rem,calc((100vw-80rem)/2+1.5rem))]"
       >
         {children}
       </div>

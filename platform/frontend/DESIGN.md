@@ -246,6 +246,8 @@ Ground `night-ground`, card `night-card`, popover `night-popover`, secondary/mut
 - **Cards:** internal spacing 16px (12px for `size="sm"`), applied as both gap and padding.
 - **Filters:** a bordered panel, 16px padding, a three-field row (repository 14rem, scanner 12rem, rule ID fluid), then a hairline and toggle groups.
 - **Responsive:** single column below `lg` for both dashboard rows; the site's horizontal scroll becomes a 2-column wrap below 1024px.
+- **No grid blowout:** every site grid declares `grid-cols-1` below its breakpoint template. A bare `grid` sizes its implicit column to the widest child (the 68rem CI diagram, a code line), which pushes text off a phone screen.
+- **Sideways scrollers** (CI diagram, workflow file, demo tabs) carry `site-scroll-x`: the right edge fades while content waits off-screen, via a scroll-driven mask that is absent when nothing overflows. Tables do not scroll sideways on phones: the authority table drops its holder notes below `sm` and fits 360px.
 
 ## Elevation & Depth
 
@@ -297,13 +299,13 @@ Full-width, 14px. Head cells 40px tall, weight 500, foreground (not muted). Rows
 
 ### Navigation
 - **App sidebar:** Sidebar Paper ground, collapsible to an icon rail. Brand mark plus product name at the top. The active item shows a 2px × 16px rounded Ink rail on its left edge that fades in; counts sit right-aligned in 12px muted text.
-- **Site header:** sticky, 64px, Paper with a bottom hairline. Links 14px muted, hover to foreground; a compact Ink button (36px, 8px radius).
+- **Site header:** sticky, 64px, Paper with a bottom hairline. Links 14px muted, hover to foreground; a compact Ink button (36px, 8px radius). The full nav and CTAs show from `lg` (1024px); below that a menu button opens a top sheet. Nav items never wrap. A marketing-only build (`NEXT_PUBLIC_APP_ENABLED=false`) drops Sign in / Get started.
 
 ### Brand mark
 A 24-unit SVG in `currentColor`: a vertical main line, a fix branch that curves out and back, and a hollow node on the branch filled with the page background. 2px round-capped strokes, rendered at 20px. It is the graph in miniature.
 
 ### Commit graph (signature)
-The site hero is a three.js scene in the same palette (ink rails, Ink 300 rails in depth, red finding, green passed, Ink 400 hollow for not-run, a hollow Ink merge ring). Scroll draws the fix branch commit by commit while the hero is pinned. Under reduced motion or without WebGL, `GraphFallback` renders the final state as a static SVG with an accessible label.
+The site hero is a three.js scene in the same palette (ink rails, Ink 300 rails in depth, red finding, green passed, Ink 400 hollow for not-run, a hollow Ink merge ring). Scroll draws the fix branch commit by commit while the hero is pinned. Under reduced motion or without WebGL, `GraphFallback` renders the final state as a static SVG with an accessible label. Node labels are laid out per frame (`label-layout.ts`): by priority (finding, merge, proposal, tests, scan, then the rest), a chip that would collide with a placed chip or hang into the log ticker is hidden, and a chip that would clip at a stage edge slides inside it. Squarer landscape screens sink the graph further so it stays below the CTAs.
 
 ### Small scroll scenes
 `ScrollScene` (`src/components/site/three/`) lazy-loads two more three.js scenes that share the hero's renderer settings and render on demand. **Scatter** (problem section, a full-bleed band between the heading and a four-column problem/answer row): sixteen flat finding cards with severity dots, scattered through depth, filed by scroll into one severity-ordered queue on an ink rail. **Merge ring** (close, centred above the headline): an Ink tube ring drawn shut from the top by scroll; its head node turns Passed Green only when the ring closes. Both tilt toward the mouse pointer (not touch) and are `aria-hidden`; with reduced motion or no WebGL the scatter renders nothing and the ring falls back to a 3px hairline ring.

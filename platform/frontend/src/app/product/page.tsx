@@ -254,7 +254,7 @@ export default function ProductPage() {
 
       {/* Workflow: the eight stages as a graph */}
       <section aria-labelledby="workflow-heading" className="border-b bg-card">
-        <div className="mx-auto grid w-full max-w-7xl gap-14 px-4 py-24 sm:px-6 lg:grid-cols-12 lg:py-32">
+        <div className="mx-auto grid w-full max-w-7xl grid-cols-1 gap-14 px-4 py-24 sm:px-6 lg:grid-cols-12 lg:py-32">
           <div className="lg:col-span-5">
             <div className="flex flex-col gap-6 lg:sticky lg:top-32">
               <SectionHeading id="workflow-heading">
@@ -332,7 +332,7 @@ export default function ProductPage() {
 
       {/* Architecture: who holds each decision */}
       <section aria-labelledby="architecture-heading" className="border-b bg-card">
-        <div className="mx-auto grid w-full max-w-7xl gap-14 px-4 py-24 sm:px-6 lg:grid-cols-12 lg:py-32">
+        <div className="mx-auto grid w-full max-w-7xl grid-cols-1 gap-14 px-4 py-24 sm:px-6 lg:grid-cols-12 lg:py-32">
           <div className="flex flex-col gap-6 lg:col-span-4">
             <SectionHeading id="architecture-heading">A control plane, not a pile of bots</SectionHeading>
             <p className="text-lg leading-7 text-muted-foreground">
