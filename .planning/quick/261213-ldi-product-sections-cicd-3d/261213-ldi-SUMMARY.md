@@ -37,3 +37,14 @@ commits: [7382ba2]
   dark mode (the site is light only).
 - The pre-existing footer copy says fixes are "checked in disposable containers". Validation is
   static only today. Left unchanged as out of scope; flagged to the user.
+
+## Follow-up: distinct compositions (f754b03) and honest copy (d42a505)
+- The user found sections too similar. Five shared "heading left, node list right". Redesigned with
+  the impeccable layout pass, keeping the Branch Graph world:
+  - Problem: full-bleed scatter band plus a four-column problem/answer row.
+  - CI: an inverted ink band with horizontal swimlanes.
+  - Architecture: an authority table (Model / Platform / You rails).
+  - Close: centred, with the ring above the headline.
+- The hero, footer and metadata no longer claim container validation.
+- Verified: tsc, eslint, vitest 248/248, Playwright site 5 passed 1 skipped, headless screenshots at
+  1440 and 390 with no console errors.
