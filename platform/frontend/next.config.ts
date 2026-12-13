@@ -2,6 +2,7 @@ import path from "node:path";
 
 import type { NextConfig } from "next";
 
+import { isAppEnabled } from "./src/lib/app-mode";
 import { SECURITY_HEADERS } from "./src/lib/security-headers";
 
 const backendUrl = process.env.AISCP_BACKEND_URL ?? "http://127.0.0.1:8000";
@@ -18,8 +19,10 @@ const nextConfig: NextConfig = {
     },
   },
   // Same-origin proxy to the FastAPI backend: the browser only ever talks to this origin,
-  // so there is no CORS configuration anywhere (D-28).
+  // so there is no CORS configuration anywhere (D-28). A marketing-only build has no backend:
+  // /api/* then 404s instead of proxying to a host that does not exist.
   async rewrites() {
+    if (!isAppEnabled()) return [];
     return [{ source: "/api/:path*", destination: `${backendUrl}/api/:path*` }];
   },
   async headers() {

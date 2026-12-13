@@ -113,6 +113,20 @@ bash platform/scripts/run-frontend.sh     # terminal 2: http://localhost:3000
 bash platform/scripts/run-worker.sh       # terminal 3: background scan worker
 ```
 
+## Marketing-only frontend deploy (e.g. Vercel)
+
+Status: **Implemented** (frontend only). The public `/product` pages are static and need no
+backend, so the frontend can be deployed by itself. Build it with `NEXT_PUBLIC_APP_ENABLED=false`
+(a build-time variable: change it, then redeploy):
+
+- every app route (`/`, `/login`, `/dashboard`, ...) redirects to `/product`, with or without a cookie;
+- the `/api/*` rewrite is off, so API paths return 404 instead of proxying to a missing backend;
+- the site shows no Sign in / Get started links; the primary action becomes "See how it works".
+
+Only the exact value `false` disables the app; leaving it unset keeps the full app. On Vercel, set
+the project root directory to `platform/frontend` and Node.js to 24.x. `AISCP_BACKEND_URL` is
+not needed in this mode.
+
 ## Scanning
 
 ### Running the worker

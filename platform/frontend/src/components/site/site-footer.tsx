@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { SiteBrand } from "@/components/site/site-header";
+import { isAppEnabled } from "@/lib/app-mode";
 
 const PRODUCT_LINKS = [
   { href: "/product", label: "Product" },
@@ -32,15 +33,17 @@ export function SiteFooter() {
               </Link>
             ))}
           </div>
-          <div className="flex flex-col">
-            <span className="pb-2 text-sm font-medium">Access</span>
-            <Link href="/login" className={linkClass}>
-              Sign in
-            </Link>
-            <Link href="/login" className={linkClass}>
-              Get started
-            </Link>
-          </div>
+          {isAppEnabled() && (
+            <div className="flex flex-col">
+              <span className="pb-2 text-sm font-medium">Access</span>
+              <Link href="/login" className={linkClass}>
+                Sign in
+              </Link>
+              <Link href="/login" className={linkClass}>
+                Get started
+              </Link>
+            </div>
+          )}
         </nav>
       </div>
       <div className="border-t">

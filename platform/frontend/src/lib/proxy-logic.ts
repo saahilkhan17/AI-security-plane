@@ -28,12 +28,17 @@ export function decideRedirect(
   pathname: string,
   hasSessionCookie: boolean,
   search = "",
+  appEnabled = true,
 ): string | null {
   if (pathname.startsWith("/api/") || pathname.startsWith("/_next/") || STATIC_FILE.test(pathname)) {
     return null;
   }
   if (isPublicPath(pathname)) {
     return null;
+  }
+  // Marketing-only build: there is no backend, so the app and its login form cannot work.
+  if (!appEnabled) {
+    return PUBLIC_HOME;
   }
   if (pathname === "/login") {
     // The backend already rejected this session: the cookie (if still present) is dead, so the

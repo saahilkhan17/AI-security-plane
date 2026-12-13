@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { AuthorityTable } from "@/components/site/authority-table";
 import { CiPipeline } from "@/components/site/ci-pipeline";
 import { CommitGraphHero, GetStartedLink } from "@/components/site/graph/commit-graph-hero";
+import { isAppEnabled } from "@/lib/app-mode";
 import { ProductDemo } from "@/components/site/demo/product-demo";
 import { FitStrip } from "@/components/site/fit-strip";
 import { HorizontalScroll } from "@/components/site/motion/horizontal-scroll";
@@ -378,12 +379,14 @@ export default function ProductPage() {
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3">
             <GetStartedLink />
-            <Link
-              href="/product/how-it-works"
-              className="inline-flex h-12 items-center rounded-[10px] border border-[var(--ink-300)] px-5 text-[15px] font-medium transition-[border-color,transform] duration-200 ease-[var(--site-ease-out)] hover:border-[var(--ink-950)] active:scale-[0.98]"
-            >
-              See how it works
-            </Link>
+            {isAppEnabled() && (
+              <Link
+                href="/product/how-it-works"
+                className="inline-flex h-12 items-center rounded-[10px] border border-[var(--ink-300)] px-5 text-[15px] font-medium transition-[border-color,transform] duration-200 ease-[var(--site-ease-out)] hover:border-[var(--ink-950)] active:scale-[0.98]"
+              >
+                See how it works
+              </Link>
+            )}
           </div>
           <ol
             aria-label="Your first run"

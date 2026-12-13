@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+import { isAppEnabled } from "@/lib/app-mode";
 import { SESSION_COOKIE_NAME } from "@/lib/auth";
 import { decideRedirect } from "@/lib/proxy-logic";
 
@@ -7,7 +8,12 @@ import { decideRedirect } from "@/lib/proxy-logic";
 // The backend is the authority and answers 401 for anything invalid (D-28).
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
-  const target = decideRedirect(pathname, request.cookies.has(SESSION_COOKIE_NAME), search);
+  const target = decideRedirect(
+    pathname,
+    request.cookies.has(SESSION_COOKIE_NAME),
+    search,
+    isAppEnabled(),
+  );
   if (target === null) return NextResponse.next();
   const url = request.nextUrl.clone();
   url.pathname = target;

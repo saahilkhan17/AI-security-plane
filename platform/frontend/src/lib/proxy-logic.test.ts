@@ -58,4 +58,21 @@ describe("decideRedirect", () => {
     expect(decideRedirect("/_next/static/x.js", false)).toBeNull();
     expect(decideRedirect("/favicon.ico", false)).toBeNull();
   });
+
+  describe("marketing-only mode (app disabled)", () => {
+    it("sends the root, /login and every app route to the public site, cookie or not", () => {
+      for (const path of ["/", "/login", "/dashboard", "/settings", "/findings/abc"]) {
+        expect(decideRedirect(path, false, "", false)).toBe("/product");
+        expect(decideRedirect(path, true, "", false)).toBe("/product");
+      }
+      expect(decideRedirect("/login", true, "?reason=expired", false)).toBe("/product");
+    });
+
+    it("lets the public pages and static assets through", () => {
+      expect(decideRedirect("/product", false, "", false)).toBeNull();
+      expect(decideRedirect("/product/how-it-works", true, "", false)).toBeNull();
+      expect(decideRedirect("/_next/static/x.js", false, "", false)).toBeNull();
+      expect(decideRedirect("/favicon.ico", false, "", false)).toBeNull();
+    });
+  });
 });

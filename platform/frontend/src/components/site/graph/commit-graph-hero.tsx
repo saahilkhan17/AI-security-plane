@@ -13,6 +13,7 @@ import {
   subscribeNoop,
   type Mode,
 } from "@/components/site/three/webgl-mode";
+import { isAppEnabled } from "@/lib/app-mode";
 import { cn } from "@/lib/utils";
 
 import {
@@ -38,17 +39,21 @@ const DOT: Record<GraphNode["kind"], string> = {
   merge: "border-2 border-[var(--ink-950)] bg-transparent",
 };
 
-/** Primary action, shared by the hero and the close */
+/**
+ * Primary action, shared by the hero and the close. A marketing-only build has no app to sign
+ * in to, so the primary action becomes the walkthrough instead of /login.
+ */
 export function GetStartedLink({ className }: { className?: string }) {
+  const appEnabled = isAppEnabled();
   return (
     <Link
-      href="/login"
+      href={appEnabled ? "/login" : "/product/how-it-works"}
       className={cn(
         "group inline-flex h-12 items-center gap-2 rounded-[10px] bg-[var(--ink-950)] px-5 text-[15px] font-medium text-[var(--ink-50)] transition-[background-color,transform] duration-200 ease-[var(--site-ease-out)] hover:bg-[var(--ink-800)] active:scale-[0.98]",
         className,
       )}
     >
-      Get started
+      {appEnabled ? "Get started" : "See how it works"}
       <ArrowRight
         aria-hidden="true"
         className="size-4 transition-transform duration-200 ease-[var(--site-ease-out)] group-hover:translate-x-0.5"
@@ -78,12 +83,14 @@ function HeroCopy({ children }: { children?: ReactNode }) {
         style={{ animationDelay: "180ms" }}
       >
         <GetStartedLink />
-        <Link
-          href="/product/how-it-works"
-          className="inline-flex min-h-11 items-center text-[15px] font-medium underline decoration-[var(--ink-300)] transition-colors duration-200 hover:decoration-[var(--ink-950)]"
-        >
-          Explore the platform
-        </Link>
+        {isAppEnabled() && (
+          <Link
+            href="/product/how-it-works"
+            className="inline-flex min-h-11 items-center text-[15px] font-medium underline decoration-[var(--ink-300)] transition-colors duration-200 hover:decoration-[var(--ink-950)]"
+          >
+            Explore the platform
+          </Link>
+        )}
       </div>
       {children}
     </div>

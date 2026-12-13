@@ -15,6 +15,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { BrandMark } from "@/components/brand-mark";
+import { isAppEnabled } from "@/lib/app-mode";
 import { cn } from "@/lib/utils";
 
 export { BrandMark };
@@ -77,6 +78,7 @@ function NavLink({
 export function SiteHeader() {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
+  const appEnabled = isAppEnabled();
   const isActive = (href: string) =>
     href === "/product" ? pathname === href : pathname.startsWith(href);
 
@@ -93,20 +95,22 @@ export function SiteHeader() {
           ))}
         </nav>
 
-        <div className="hidden items-center gap-5 md:flex">
-          <Link
-            href="/login"
-            className="inline-flex min-h-11 items-center text-sm text-muted-foreground transition-colors duration-200 hover:text-foreground"
-          >
-            Sign in
-          </Link>
-          <Link
-            href="/login"
-            className="inline-flex h-9 items-center rounded-[8px] bg-[var(--ink-950)] px-3.5 text-sm font-medium text-[var(--ink-50)] transition-colors duration-200 hover:bg-[var(--ink-800)]"
-          >
-            Get started
-          </Link>
-        </div>
+        {appEnabled && (
+          <div className="hidden items-center gap-5 md:flex">
+            <Link
+              href="/login"
+              className="inline-flex min-h-11 items-center text-sm text-muted-foreground transition-colors duration-200 hover:text-foreground"
+            >
+              Sign in
+            </Link>
+            <Link
+              href="/login"
+              className="inline-flex h-9 items-center rounded-[8px] bg-[var(--ink-950)] px-3.5 text-sm font-medium text-[var(--ink-50)] transition-colors duration-200 hover:bg-[var(--ink-800)]"
+            >
+              Get started
+            </Link>
+          </div>
+        )}
 
         <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
           <SheetTrigger
@@ -130,20 +134,24 @@ export function SiteHeader() {
                   className="border-b text-base last:border-b-0"
                 />
               ))}
-              <Link
-                href="/login"
-                onClick={() => setMenuOpen(false)}
-                className="inline-flex min-h-11 items-center text-base text-muted-foreground transition-colors duration-200 hover:text-foreground"
-              >
-                Sign in
-              </Link>
-              <Link
-                href="/login"
-                onClick={() => setMenuOpen(false)}
-                className="mt-3 mb-2 inline-flex h-11 items-center justify-center rounded-[10px] bg-[var(--ink-950)] px-4 text-[15px] font-medium text-[var(--ink-50)]"
-              >
-                Get started
-              </Link>
+              {appEnabled && (
+                <>
+                  <Link
+                    href="/login"
+                    onClick={() => setMenuOpen(false)}
+                    className="inline-flex min-h-11 items-center text-base text-muted-foreground transition-colors duration-200 hover:text-foreground"
+                  >
+                    Sign in
+                  </Link>
+                  <Link
+                    href="/login"
+                    onClick={() => setMenuOpen(false)}
+                    className="mt-3 mb-2 inline-flex h-11 items-center justify-center rounded-[10px] bg-[var(--ink-950)] px-4 text-[15px] font-medium text-[var(--ink-50)]"
+                  >
+                    Get started
+                  </Link>
+                </>
+              )}
             </nav>
           </SheetContent>
         </Sheet>
