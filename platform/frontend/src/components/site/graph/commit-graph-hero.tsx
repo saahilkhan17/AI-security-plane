@@ -7,6 +7,12 @@ import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 
 import { LogTicker } from "@/components/site/log-ticker";
+import {
+  readMode,
+  readServerMode,
+  subscribeNoop,
+  type Mode,
+} from "@/components/site/three/webgl-mode";
 import { cn } from "@/lib/utils";
 
 import {
@@ -23,8 +29,6 @@ import type { GraphScene } from "./graph-scene";
 
 gsap.registerPlugin(ScrollTrigger);
 
-type Mode = "pending" | "3d" | "static";
-
 const DOT: Record<GraphNode["kind"], string> = {
   commit: "bg-[var(--ink-800)]",
   finding: "bg-[var(--status-error)]",
@@ -33,28 +37,6 @@ const DOT: Record<GraphNode["kind"], string> = {
   neutral: "border-2 border-[var(--ink-400)] bg-transparent",
   merge: "border-2 border-[var(--ink-950)] bg-transparent",
 };
-
-function supportsWebGL(): boolean {
-  try {
-    const probe = document.createElement("canvas");
-    return Boolean(probe.getContext("webgl2") ?? probe.getContext("webgl"));
-  } catch {
-    return false;
-  }
-}
-
-// The environment decides the mode once per page load; the server renders
-// "pending" so markup never depends on window.
-let detectedMode: Mode | null = null;
-const subscribeNoop = () => () => {};
-const readMode = (): Mode => {
-  detectedMode ??=
-    !window.matchMedia("(prefers-reduced-motion: reduce)").matches && supportsWebGL()
-      ? "3d"
-      : "static";
-  return detectedMode;
-};
-const readServerMode = (): Mode => "pending";
 
 /** Primary action, shared by the hero and the close */
 export function GetStartedLink({ className }: { className?: string }) {

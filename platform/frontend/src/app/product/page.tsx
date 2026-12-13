@@ -1,13 +1,14 @@
-import { GitPullRequest } from "lucide-react";
+import { ArrowRight, GitPullRequest } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { CiPipeline } from "@/components/site/ci-pipeline";
 import { CommitGraphHero, GetStartedLink } from "@/components/site/graph/commit-graph-hero";
 import { ProductDemo } from "@/components/site/demo/product-demo";
 import { FitStrip } from "@/components/site/fit-strip";
 import { HorizontalScroll } from "@/components/site/motion/horizontal-scroll";
-import { Parallax } from "@/components/site/motion/parallax";
 import { PipelineRail } from "@/components/site/pipeline-rail";
+import { ScrollScene } from "@/components/site/three/scroll-scene";
 import { VerdictChip } from "@/components/site/verdict-chip";
 import { cn } from "@/lib/utils";
 
@@ -15,18 +16,22 @@ const PROBLEMS = [
   {
     title: "Fragmented tooling",
     body: "Scanners, trackers, and chat threads each hold a piece of the truth. Nobody owns the path from alert to fix.",
+    answer: "One queue for every repository, scan and finding",
   },
   {
     title: "Alert fatigue",
     body: "Findings arrive without evidence or context, so teams triage by interruption instead of by risk.",
+    answer: "Each finding cites its rule, severity and exact lines",
   },
   {
     title: "Manual remediation",
     body: "Reproduction, patching, and re-checking fall on whoever is free, usually the person who least needs another task.",
+    answer: "The model drafts the patch; deterministic checks judge it",
   },
   {
     title: "Slow resolution",
     body: "Weeks pass between a finding and a shipped fix, while the vulnerable code stays live.",
+    answer: "Detection to a reviewable pull request in one pipeline",
   },
 ] as const;
 
@@ -188,6 +193,12 @@ const ARCH_NODES = [
   { title: "Pull request", detail: "Opened for your review", solid: false },
 ] as const;
 
+const FIRST_RUN = [
+  { title: "Connect", body: "Add a GitHub token and pick the repositories to watch." },
+  { title: "Scan", body: "Run a full scan, then turn on push scans from CI." },
+  { title: "Review", body: "Ask for a fix, read its checks, approve the pull request." },
+] as const;
+
 function SectionHeading({ id, children }: { id: string; children: ReactNode }) {
   return (
     <h2
@@ -210,11 +221,19 @@ export default function ProductPage() {
       <section aria-labelledby="problem-heading" className="border-b">
         <div className="mx-auto grid w-full max-w-7xl gap-14 px-4 py-24 sm:px-6 lg:grid-cols-12 lg:py-32">
           <div className="lg:col-span-5">
-            <Parallax speed={60}>
+            <div className="flex flex-col gap-8 lg:sticky lg:top-32">
               <SectionHeading id="problem-heading">
-                Security work is scattered. Remediation is slow
+                Security work is scattered.{" "}
+                <span className="text-muted-foreground">Remediation is slow.</span>
               </SectionHeading>
-            </Parallax>
+              <ScrollScene
+                scene="scatter"
+                className="h-72 sm:h-80"
+                start="top 60%"
+                end="bottom 70%"
+                caption="Findings from four tools, filed by scroll into one queue, most severe first."
+              />
+            </div>
           </div>
           <ul className="flex flex-col lg:col-span-7">
             {PROBLEMS.map((problem) => (
@@ -229,7 +248,13 @@ export default function ProductPage() {
                   />
                   {problem.title}
                 </h3>
-                <p className="text-[15px] leading-7 text-muted-foreground">{problem.body}</p>
+                <div className="flex flex-col gap-3">
+                  <p className="text-[15px] leading-7 text-muted-foreground">{problem.body}</p>
+                  <p className="flex items-start gap-2 text-[15px] leading-6 font-medium">
+                    <ArrowRight aria-hidden="true" className="mt-1 size-4 shrink-0" />
+                    {problem.answer}
+                  </p>
+                </div>
               </li>
             ))}
           </ul>
@@ -337,18 +362,36 @@ export default function ProductPage() {
         </div>
       </section>
 
-      {/* Close: the merge ring the hero left open */}
+      {/* CI/CD: where the platform sits in an existing pipeline */}
+      <section aria-labelledby="ci-heading" className="border-b">
+        <div className="mx-auto flex w-full max-w-7xl flex-col gap-14 px-4 py-24 sm:px-6 lg:py-32">
+          <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+            <SectionHeading id="ci-heading">Plugs into the pipeline you already run</SectionHeading>
+            <p className="max-w-md text-lg leading-7 text-muted-foreground">
+              Your CI keeps building, testing and deploying. One extra job tells the control plane
+              what changed; the scan, the fix and the pull request happen on the platform, not in
+              your runner.
+            </p>
+          </div>
+          <CiPipeline />
+        </div>
+      </section>
+
+      {/* Close: the merge ring the hero left open, closed by scroll */}
       <section aria-labelledby="close-heading" className="overflow-hidden">
         <div className="relative mx-auto flex w-full max-w-7xl flex-col items-start gap-8 px-4 py-28 sm:px-6 lg:py-40">
-          <Parallax
-            speed={-60}
-            className="pointer-events-none absolute top-1/2 right-8 hidden -translate-y-1/2 lg:block"
-          >
-            <span
-              aria-hidden="true"
-              className="block size-[16rem] rounded-full border-[3px] border-[var(--ink-950)]"
-            />
-          </Parallax>
+          <ScrollScene
+            scene="ring"
+            start="top 85%"
+            end="center 55%"
+            className="pointer-events-none absolute top-1/2 right-0 hidden size-[26rem] -translate-y-1/2 lg:flex"
+            fallback={
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute top-1/2 right-8 hidden size-[16rem] -translate-y-1/2 rounded-full border-[3px] border-[var(--ink-950)] lg:block"
+              />
+            }
+          />
           <h2
             id="close-heading"
             className="relative max-w-3xl text-5xl leading-[1.02] font-medium tracking-[-0.035em] text-balance sm:text-6xl lg:text-7xl"
@@ -359,7 +402,26 @@ export default function ProductPage() {
             Connect a repository and run your first scan. Proposals are validated
             deterministically, and nothing merges without you.
           </p>
-          <GetStartedLink className="relative" />
+          <div className="relative flex flex-wrap items-center gap-3">
+            <GetStartedLink />
+            <Link
+              href="/product/how-it-works"
+              className="inline-flex h-12 items-center rounded-[10px] border border-[var(--ink-300)] px-5 text-[15px] font-medium transition-[border-color,transform] duration-200 ease-[var(--site-ease-out)] hover:border-[var(--ink-950)] active:scale-[0.98]"
+            >
+              See how it works
+            </Link>
+          </div>
+          <ol className="relative mt-6 grid w-full max-w-3xl gap-8 border-t pt-8 sm:grid-cols-3">
+            {FIRST_RUN.map((step, index) => (
+              <li key={step.title} className="flex flex-col gap-1.5">
+                <span className="site-data text-xs text-muted-foreground">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <span className="text-lg leading-7 font-medium">{step.title}</span>
+                <span className="text-[15px] leading-6 text-muted-foreground">{step.body}</span>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
     </>

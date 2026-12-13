@@ -305,6 +305,12 @@ A 24-unit SVG in `currentColor`: a vertical main line, a fix branch that curves 
 ### Commit graph (signature)
 The site hero is a three.js scene in the same palette (ink rails, Ink 300 rails in depth, red finding, green passed, Ink 400 hollow for not-run, a hollow Ink merge ring). Scroll draws the fix branch commit by commit while the hero is pinned. Under reduced motion or without WebGL, `GraphFallback` renders the final state as a static SVG with an accessible label.
 
+### Small scroll scenes
+`ScrollScene` (`src/components/site/three/`) lazy-loads two more three.js scenes that share the hero's renderer settings and render on demand. **Scatter** (problem section): ten flat finding cards with severity dots, scattered through depth, filed by scroll into one severity-ordered queue on an ink rail. **Merge ring** (close): an Ink tube ring drawn shut from the top by scroll; its head node turns Passed Green only when the ring closes. Both tilt toward the mouse pointer (not touch) and are `aria-hidden`; with reduced motion or no WebGL the scatter renders nothing and the ring falls back to the 3px hairline ring.
+
+### CI run (where it fits)
+`CiPipeline` shows one push as a two-lane branch graph: the customer's CI lane and the control-plane lane, forking at the trigger and rejoining at "you merge". Scroll scrubs reached rows (not pinned); unreached rows switch to muted text rather than dropping opacity, to keep AA. Provider tabs (GitHub Actions available; Jenkins and GitLab CI marked Planned with a "sketch" snippet) follow the ARIA tabs pattern with arrow keys.
+
 ### Log ticker and marquees
 A 48px strip at the fold of state-dotted log lines; a "where it fits" strip below. Both use the `Marquee` primitive with masked edges.
 
@@ -314,14 +320,14 @@ Site only, all in `src/components/site/motion/` and `site-tokens.css`. The app a
 
 - **Easing:** one family. `--site-ease-out` `cubic-bezier(0.23, 1, 0.32, 1)` and `--site-ease-in-out` `cubic-bezier(0.77, 0, 0.175, 1)`. Hovers 200ms.
 - **Load entrance:** `.site-enter`, 700ms fade plus 12px rise, staggered 0 / 90 / 180ms on hero H1, lede and actions. Its end state is its resting state, so content is visible without animation.
-- **Scroll-scrubbed:** the hero graph (pinned, drawn by scroll); `HorizontalScroll` pins a section at `lg` and turns vertical scroll into a sideways pass with a 1px progress hairline (scrub 0.5); the product walkthrough (`ProductDemo`) pins its shell at `lg` below the header and maps scroll progress to its nine stages (0.6 viewport per stage, then a 0.9 viewport hold on the final stage before it releases), with stage pills, file and finding clicks and Accept scrolling to the stage they need; `Parallax` moves section rails and headings against scroll (speeds from 36 to 60 px and -60 to -90 px; the close section's merge ring is a 3px hairline ring at -60).
+- **Scroll-scrubbed:** the hero graph (pinned, drawn by scroll); `HorizontalScroll` pins a section at `lg` and turns vertical scroll into a sideways pass with a 1px progress hairline (scrub 0.5); the product walkthrough (`ProductDemo`) pins its shell at `lg` below the header and maps scroll progress to its nine stages (0.6 viewport per stage, then a 0.9 viewport hold on the final stage before it releases), with stage pills, file and finding clicks and Accept scrolling to the stage they need; `Parallax` moves section rails and headings against scroll (speeds from 36 to 60 px and -60 to -90 px); the problem scatter and the close merge ring are scrubbed `ScrollScene`s; the CI run reaches its rows by scroll.
 - **Velocity-coupled marquee:** a base drift (36–52 px/s) plus decayed scroll velocity; pauses on hover and focus; off-screen it stops.
 - **Smooth scroll:** Lenis (lerp 0.11) on GSAP's ticker, site only.
 - **The one loop:** `.site-pulse-dot` (1.8s opacity pulse) marks live status inside product mocks.
 
 #### Reduced motion
 - Lenis is not created; native scrolling.
-- The hero renders `GraphFallback` (static SVG); no WebGL canvas is created.
+- The hero renders `GraphFallback` (static SVG); no WebGL canvas is created. `ScrollScene`s render their fallback (none for the scatter, the hairline ring for the close), and the CI run shows its finished state.
 - `.site-enter` and `.site-pulse-dot` animations are removed; `Parallax` does nothing; `HorizontalScroll` stays an ordinary wrapping grid; `ProductDemo` is not pinned and is stepped with its stage pills and Back / Next (it never advances on a timer); `Marquee` becomes a native horizontally scrollable row.
 - App-wide: all animation and transition durations collapse to 0.01ms and spinners stop.
 
