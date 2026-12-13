@@ -306,10 +306,15 @@ A 24-unit SVG in `currentColor`: a vertical main line, a fix branch that curves 
 The site hero is a three.js scene in the same palette (ink rails, Ink 300 rails in depth, red finding, green passed, Ink 400 hollow for not-run, a hollow Ink merge ring). Scroll draws the fix branch commit by commit while the hero is pinned. Under reduced motion or without WebGL, `GraphFallback` renders the final state as a static SVG with an accessible label.
 
 ### Small scroll scenes
-`ScrollScene` (`src/components/site/three/`) lazy-loads two more three.js scenes that share the hero's renderer settings and render on demand. **Scatter** (problem section): ten flat finding cards with severity dots, scattered through depth, filed by scroll into one severity-ordered queue on an ink rail. **Merge ring** (close): an Ink tube ring drawn shut from the top by scroll; its head node turns Passed Green only when the ring closes. Both tilt toward the mouse pointer (not touch) and are `aria-hidden`; with reduced motion or no WebGL the scatter renders nothing and the ring falls back to the 3px hairline ring.
+`ScrollScene` (`src/components/site/three/`) lazy-loads two more three.js scenes that share the hero's renderer settings and render on demand. **Scatter** (problem section, a full-bleed band between the heading and a four-column problem/answer row): sixteen flat finding cards with severity dots, scattered through depth, filed by scroll into one severity-ordered queue on an ink rail. **Merge ring** (close, centred above the headline): an Ink tube ring drawn shut from the top by scroll; its head node turns Passed Green only when the ring closes. Both tilt toward the mouse pointer (not touch) and are `aria-hidden`; with reduced motion or no WebGL the scatter renders nothing and the ring falls back to a 3px hairline ring.
 
-### CI run (where it fits)
-`CiPipeline` shows one push as a two-lane branch graph: the customer's CI lane and the control-plane lane, forking at the trigger and rejoining at "you merge". Scroll scrubs reached rows (not pinned); unreached rows switch to muted text rather than dropping opacity, to keep AA. Provider tabs (GitHub Actions available; Jenkins and GitLab CI marked Planned with a "sketch" snippet) follow the ARIA tabs pattern with arrow keys.
+### Ink band (CI section)
+The site's one inverted section: `.site-band-ink` (in `site-tokens.css`) turns the ramp around like the app's dark mode, overriding the semantic variables so `text-muted-foreground`, `bg-card` and `border` keep working, with the dark-mode state tints (green `#4ead7c`, red `#f0705f`) that hold AA on Ink. Use it once per page; it marks "your infrastructure".
+
+`CiPipeline` draws one push as two horizontal swimlanes in a 1000x320 SVG with HTML labels: the customer's CI on the top lane, the control plane forking down at the trigger and merging back at "You merge". Scroll draws both lanes (`pathLength` dash offset) and fills nodes as they are reached (not pinned). Below phones' width the diagram scrolls sideways at a 68rem minimum. Provider tabs (GitHub Actions available; Jenkins and GitLab CI marked Planned with a "sketch" snippet) follow the ARIA tabs pattern with arrow keys.
+
+### Authority table (architecture)
+A real `<table>` of decisions against Model / Platform / You, drawn as three vertical rails with one node per row where the holder sits. The model's rail is dashed and its node hollow: it proposes, it never decides.
 
 ### Log ticker and marquees
 A 48px strip at the fold of state-dotted log lines; a "where it fits" strip below. Both use the `Marquee` primitive with masked edges.

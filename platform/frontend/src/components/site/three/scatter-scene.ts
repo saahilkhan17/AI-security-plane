@@ -21,18 +21,12 @@ import {
 
 // Queue order, most severe first; the scatter ignores it.
 const QUEUE: (keyof typeof SEVERITY)[] = [
-  "critical",
-  "critical",
-  "high",
-  "high",
-  "medium",
-  "medium",
-  "medium",
-  "low",
-  "low",
-  "low",
+  ...Array<"critical">(2).fill("critical"),
+  ...Array<"high">(4).fill("high"),
+  ...Array<"medium">(5).fill("medium"),
+  ...Array<"low">(5).fill("low"),
 ];
-const SPACING = 0.42;
+const SPACING = 0.5;
 const RAIL_Y = -0.42;
 
 /** Deterministic, so the scatter is the same on every load */
@@ -47,7 +41,7 @@ function seeded(seed: number) {
 }
 
 export function createScatterScene(canvas: HTMLCanvasElement): SiteScene {
-  return createSiteScene(canvas, { fov: 30, distance: 7, fitWidth: 5.4 }, ({ scene, track }) => {
+  return createSiteScene(canvas, { fov: 30, distance: 8, fitWidth: 9.6 }, ({ scene, track }) => {
     const root = new THREE.Group();
     scene.add(root);
 
@@ -93,7 +87,7 @@ export function createScatterScene(canvas: HTMLCanvasElement): SiteScene {
       return {
         card,
         from: {
-          pos: new THREE.Vector3(spread(2.4), spread(1.35), -0.4 + spread(1.6)),
+          pos: new THREE.Vector3(spread(5.6), spread(1.5), -0.6 + spread(2)),
           rot: new THREE.Euler(spread(1), spread(1.1), spread(0.7)),
         },
         to: {

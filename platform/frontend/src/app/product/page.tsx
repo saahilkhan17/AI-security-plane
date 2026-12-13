@@ -2,6 +2,7 @@ import { ArrowRight, GitPullRequest } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { AuthorityTable } from "@/components/site/authority-table";
 import { CiPipeline } from "@/components/site/ci-pipeline";
 import { CommitGraphHero, GetStartedLink } from "@/components/site/graph/commit-graph-hero";
 import { ProductDemo } from "@/components/site/demo/product-demo";
@@ -187,17 +188,7 @@ const CAPABILITIES: { title: string; body: string; visual: ReactNode }[] = [
   },
 ];
 
-const ARCH_NODES = [
-  { title: "GitHub repository", detail: "Code at a commit, read as data", solid: false },
-  { title: "AI Security Plane", detail: "API · workers · PostgreSQL", solid: true },
-  { title: "Pull request", detail: "Opened for your review", solid: false },
-] as const;
-
-const FIRST_RUN = [
-  { title: "Connect", body: "Add a GitHub token and pick the repositories to watch." },
-  { title: "Scan", body: "Run a full scan, then turn on push scans from CI." },
-  { title: "Review", body: "Ask for a fix, read its checks, approve the pull request." },
-] as const;
+const FIRST_RUN = ["Connect a repository", "Run a scan", "Review the proposed fix"] as const;
 
 function SectionHeading({ id, children }: { id: string; children: ReactNode }) {
   return (
@@ -217,29 +208,30 @@ export default function ProductPage() {
 
       <FitStrip />
 
-      {/* Problem */}
+      {/* Problem: a full-bleed band where scroll files scattered findings into one queue */}
       <section aria-labelledby="problem-heading" className="border-b">
-        <div className="mx-auto grid w-full max-w-7xl gap-14 px-4 py-24 sm:px-6 lg:grid-cols-12 lg:py-32">
-          <div className="lg:col-span-5">
-            <div className="flex flex-col gap-8 lg:sticky lg:top-32">
-              <SectionHeading id="problem-heading">
-                Security work is scattered.{" "}
-                <span className="text-muted-foreground">Remediation is slow.</span>
-              </SectionHeading>
-              <ScrollScene
-                scene="scatter"
-                className="h-72 sm:h-80"
-                start="top 60%"
-                end="bottom 70%"
-                caption="Findings from four tools, filed by scroll into one queue, most severe first."
-              />
-            </div>
-          </div>
-          <ul className="flex flex-col lg:col-span-7">
+        <div className="mx-auto w-full max-w-7xl px-4 pt-24 sm:px-6 lg:pt-32">
+          <h2
+            id="problem-heading"
+            className="max-w-4xl text-5xl leading-[1.02] font-medium tracking-[-0.035em] text-balance sm:text-6xl lg:text-7xl"
+          >
+            Security work is scattered.{" "}
+            <span className="text-muted-foreground">Remediation is slow.</span>
+          </h2>
+        </div>
+        <ScrollScene
+          scene="scatter"
+          className="h-[18rem] w-full sm:h-[24rem] lg:h-[28rem]"
+          start="top 70%"
+          end="top 5%"
+          caption="Findings from four tools, filed by scroll into one queue, most severe first."
+        />
+        <div className="mx-auto w-full max-w-7xl px-4 pt-12 pb-24 sm:px-6 lg:pb-32">
+          <ul className="grid gap-y-10 border-t sm:grid-cols-2 lg:grid-cols-4">
             {PROBLEMS.map((problem) => (
               <li
                 key={problem.title}
-                className="grid gap-2 border-t py-7 first:border-t-0 first:pt-0 sm:grid-cols-[13rem_1fr] sm:gap-8"
+                className="flex flex-col gap-3 pt-8 sm:pr-8 lg:border-l lg:px-6 lg:first:border-l-0 lg:first:pl-0"
               >
                 <h3 className="flex items-center gap-3 text-lg leading-7 font-medium">
                   <span
@@ -248,13 +240,11 @@ export default function ProductPage() {
                   />
                   {problem.title}
                 </h3>
-                <div className="flex flex-col gap-3">
-                  <p className="text-[15px] leading-7 text-muted-foreground">{problem.body}</p>
-                  <p className="flex items-start gap-2 text-[15px] leading-6 font-medium">
-                    <ArrowRight aria-hidden="true" className="mt-1 size-4 shrink-0" />
-                    {problem.answer}
-                  </p>
-                </div>
+                <p className="text-[15px] leading-6 text-muted-foreground">{problem.body}</p>
+                <p className="mt-auto flex items-start gap-2 pt-3 text-[15px] leading-6 font-medium">
+                  <ArrowRight aria-hidden="true" className="mt-1 size-4 shrink-0" />
+                  {problem.answer}
+                </p>
               </li>
             ))}
           </ul>
@@ -324,50 +314,12 @@ export default function ProductPage() {
         </HorizontalScroll>
       </section>
 
-      {/* Architecture teaser */}
-      <section aria-labelledby="architecture-heading" className="border-b bg-card">
+      {/* CI/CD: the one inverted band, where the platform sits in an existing pipeline */}
+      <section aria-labelledby="ci-heading" className="site-band-ink">
         <div className="mx-auto flex w-full max-w-7xl flex-col gap-14 px-4 py-24 sm:px-6 lg:py-32">
-          <div className="flex flex-col gap-5">
-            <SectionHeading id="architecture-heading">A control plane, not a pile of bots</SectionHeading>
-            <p className="max-w-2xl text-lg leading-7 text-muted-foreground">
-              One deterministic orchestrator owns every state transition. The model only ever
-              proposes. Credentials, diffs, and merges stay with the platform and with you.
-            </p>
-          </div>
-          <div aria-hidden="true" className="relative">
-            <div className="absolute top-[11px] right-0 left-0 hidden h-0.5 bg-[var(--ink-950)] md:block" />
-            <ol className="relative grid gap-10 md:grid-cols-3">
-              {ARCH_NODES.map((node) => (
-                <li key={node.title} className="flex flex-col gap-4">
-                  <span
-                    className={cn(
-                      "size-6 rounded-full border-[3px] border-[var(--ink-950)]",
-                      node.solid ? "bg-[var(--ink-950)]" : "bg-card",
-                    )}
-                  />
-                  <div className="flex flex-col gap-1">
-                    <span className="text-xl leading-7 font-medium">{node.title}</span>
-                    <span className="text-[15px] text-muted-foreground">{node.detail}</span>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </div>
-          <Link
-            href="/product/architecture"
-            className="inline-flex h-11 w-fit items-center rounded-[10px] border border-[var(--ink-300)] px-4 text-[15px] font-medium transition-colors duration-200 hover:border-[var(--ink-950)]"
-          >
-            Read the architecture
-          </Link>
-        </div>
-      </section>
-
-      {/* CI/CD: where the platform sits in an existing pipeline */}
-      <section aria-labelledby="ci-heading" className="border-b">
-        <div className="mx-auto flex w-full max-w-7xl flex-col gap-14 px-4 py-24 sm:px-6 lg:py-32">
-          <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+          <div className="flex max-w-3xl flex-col gap-5">
             <SectionHeading id="ci-heading">Plugs into the pipeline you already run</SectionHeading>
-            <p className="max-w-md text-lg leading-7 text-muted-foreground">
+            <p className="text-lg leading-7 text-muted-foreground">
               Your CI keeps building, testing and deploying. One extra job tells the control plane
               what changed; the scan, the fix and the pull request happen on the platform, not in
               your runner.
@@ -377,32 +329,54 @@ export default function ProductPage() {
         </div>
       </section>
 
+      {/* Architecture: who holds each decision */}
+      <section aria-labelledby="architecture-heading" className="border-b bg-card">
+        <div className="mx-auto grid w-full max-w-7xl gap-14 px-4 py-24 sm:px-6 lg:grid-cols-12 lg:py-32">
+          <div className="flex flex-col gap-6 lg:col-span-4">
+            <SectionHeading id="architecture-heading">A control plane, not a pile of bots</SectionHeading>
+            <p className="text-lg leading-7 text-muted-foreground">
+              One deterministic orchestrator owns every state transition. The model only ever
+              proposes; the platform checks, and you decide.
+            </p>
+            <Link
+              href="/product/architecture"
+              className="inline-flex h-11 w-fit items-center rounded-[10px] border border-[var(--ink-300)] px-4 text-[15px] font-medium transition-[border-color,transform] duration-200 ease-[var(--site-ease-out)] hover:border-[var(--ink-950)] active:scale-[0.98]"
+            >
+              Read the architecture
+            </Link>
+          </div>
+          <div className="lg:col-span-7 lg:col-start-6">
+            <AuthorityTable />
+          </div>
+        </div>
+      </section>
+
       {/* Close: the merge ring the hero left open, closed by scroll */}
       <section aria-labelledby="close-heading" className="overflow-hidden">
-        <div className="relative mx-auto flex w-full max-w-7xl flex-col items-start gap-8 px-4 py-28 sm:px-6 lg:py-40">
+        <div className="mx-auto flex w-full max-w-7xl flex-col items-center gap-8 px-4 py-24 text-center sm:px-6 lg:py-32">
           <ScrollScene
             scene="ring"
             start="top 85%"
-            end="center 55%"
-            className="pointer-events-none absolute top-1/2 right-0 hidden size-[26rem] -translate-y-1/2 lg:flex"
+            end="center 60%"
+            className="pointer-events-none -my-6 size-[15rem] sm:size-[18rem]"
             fallback={
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute top-1/2 right-8 hidden size-[16rem] -translate-y-1/2 rounded-full border-[3px] border-[var(--ink-950)] lg:block"
+                className="block size-[10rem] rounded-full border-[3px] border-[var(--ink-950)] sm:size-[13rem]"
               />
             }
           />
           <h2
             id="close-heading"
-            className="relative max-w-3xl text-5xl leading-[1.02] font-medium tracking-[-0.035em] text-balance sm:text-6xl lg:text-7xl"
+            className="max-w-4xl text-5xl leading-[1.02] font-medium tracking-[-0.035em] text-balance sm:text-6xl lg:text-7xl"
           >
             Secure your code. Automate the path to remediation.
           </h2>
-          <p className="relative max-w-lg text-lg leading-7 text-muted-foreground">
+          <p className="max-w-xl text-lg leading-7 text-pretty text-muted-foreground">
             Connect a repository and run your first scan. Proposals are validated
             deterministically, and nothing merges without you.
           </p>
-          <div className="relative flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center justify-center gap-3">
             <GetStartedLink />
             <Link
               href="/product/how-it-works"
@@ -411,14 +385,14 @@ export default function ProductPage() {
               See how it works
             </Link>
           </div>
-          <ol className="relative mt-6 grid w-full max-w-3xl gap-8 border-t pt-8 sm:grid-cols-3">
+          <ol
+            aria-label="Your first run"
+            className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-[15px] text-muted-foreground"
+          >
             {FIRST_RUN.map((step, index) => (
-              <li key={step.title} className="flex flex-col gap-1.5">
-                <span className="site-data text-xs text-muted-foreground">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <span className="text-lg leading-7 font-medium">{step.title}</span>
-                <span className="text-[15px] leading-6 text-muted-foreground">{step.body}</span>
+              <li key={step} className="inline-flex items-center gap-3">
+                {index > 0 && <ArrowRight aria-hidden="true" className="size-4" />}
+                {step}
               </li>
             ))}
           </ol>

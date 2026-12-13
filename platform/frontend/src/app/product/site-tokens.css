@@ -150,6 +150,30 @@ html.lenis body {
   animation: site-pulse-dot 1.8s var(--site-ease-in-out) infinite;
 }
 
+/* One inverted band (the CI section): the ramp turned around, as in the app's
+   dark mode, so utilities like text-muted-foreground and bg-card keep working.
+   State hues are the dark-mode tints, which hold AA on ink. */
+.aiscp-site .site-band-ink {
+  --background: var(--ink-950);
+  --foreground: var(--ink-50);
+  --card: #20201e;
+  --muted: #262624;
+  /* #a3a29d on #171716 is 7.3:1 */
+  --muted-foreground: #a3a29d;
+  --border: var(--ink-800);
+  --ring: var(--ink-50);
+  --band-rail: var(--ink-600);
+  --status-ok: #4ead7c;
+  --status-error: #f0705f;
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+.aiscp-site .site-band-ink ::selection {
+  background-color: var(--ink-50);
+  color: var(--ink-950);
+}
+
 /* Continuous log ticker: the track holds two identical runs and moves by
    exactly one run, so the loop is seamless. JS adds scroll velocity on top. */
 .aiscp-site .site-marquee {

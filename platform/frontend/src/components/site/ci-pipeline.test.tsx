@@ -20,7 +20,7 @@ describe("CiPipeline", () => {
     expect(screen.getByText("Merged by you")).toBeInTheDocument();
     expect(screen.getAllByRole("listitem").length).toBeGreaterThanOrEqual(10);
     // Validation is reported honestly: no test execution happens today.
-    expect(screen.getByText(/static re-scan passed · tests not run/)).toBeInTheDocument();
+    expect(screen.getByText("tests not run")).toBeInTheDocument();
     vi.restoreAllMocks();
   });
 

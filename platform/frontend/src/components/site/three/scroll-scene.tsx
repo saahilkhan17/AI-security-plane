@@ -102,7 +102,7 @@ export function ScrollScene({
       <div ref={wrapRef} aria-hidden="true" className="relative min-h-0 flex-1">
         <canvas ref={canvasRef} className="absolute inset-0 size-full" />
       </div>
-      {caption && <p className="text-xs text-muted-foreground">{caption}</p>}
+      {caption && <p className="px-4 text-center text-xs text-muted-foreground">{caption}</p>}
     </div>
   );
 }

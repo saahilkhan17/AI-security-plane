@@ -3,7 +3,7 @@
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { CircleCheck } from "lucide-react";
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -13,13 +13,13 @@ type ProviderId = "github" | "jenkins" | "gitlab";
 
 const PROVIDERS: Record<
   ProviderId,
-  { name: string; planned: boolean; file: string; job: string; snippet: string }
+  { name: string; planned: boolean; file: string; trigger: string; snippet: string }
 > = {
   github: {
     name: "GitHub Actions",
     planned: false,
     file: ".github/workflows/aiscp-security.yml",
-    job: "aiscp-security.yml · no checkout · permissions: {}",
+    trigger: "permissions: {}",
     snippet: `on:
   push:
     branches: ["main"]
@@ -40,7 +40,7 @@ jobs:
     name: "Jenkins",
     planned: true,
     file: "Jenkinsfile",
-    job: "one pipeline stage · no workspace checkout",
+    trigger: "one stage, planned",
     snippet: `// Planned: not available yet. Sketch of the intended shape.
 stage('AI Security Control Plane') {
   when { branch 'main' }
@@ -58,7 +58,7 @@ stage('AI Security Control Plane') {
     name: "GitLab CI",
     planned: true,
     file: ".gitlab-ci.yml",
-    job: "one .pre job · no repository code run",
+    trigger: "one .pre job, planned",
     snippet: `# Planned: not available yet. Sketch of the intended shape.
 aiscp-trigger:
   stage: .pre
@@ -73,167 +73,159 @@ aiscp-trigger:
 };
 const ORDER: ProviderId[] = ["github", "jenkins", "gitlab"];
 
-type Lane = "ci" | "plane";
+// Diagram space: a 1000 x 320 box. Your CI runs along lane A; the control
+// plane forks off at the trigger onto lane B and merges back into main.
+const A_Y = 100;
+const B_Y = 220;
+const A_PATH = "M50 100 L950 100";
+const B_PATH = "M150 100 C200 100 200 220 250 220 L800 220 C850 220 850 100 900 100 L950 100";
+/** Scroll share at which lane B starts drawing, and the share it spans */
+const B_START = 0.1;
+const B_SPAN = 0.86;
+
 type Kind = "step" | "finding" | "passed" | "merge";
-interface RunStep {
-  at: string;
-  lane: Lane;
+interface Stop {
+  x: number;
+  lane: "a" | "b";
   kind: Kind;
   title: string;
   detail: string;
-  /** The control-plane lane forks off here */
-  fork?: boolean;
+  align?: "end";
 }
 
-function runFor(provider: (typeof PROVIDERS)[ProviderId]): RunStep[] {
+function stopsFor(provider: (typeof PROVIDERS)[ProviderId]): Stop[] {
   return [
-    { at: "+0.0s", lane: "ci", kind: "step", title: "Push to main", detail: "a41f9c2 · 3 files changed" },
+    { x: 50, lane: "a", kind: "step", title: "Push to main", detail: "a41f9c2" },
+    { x: 150, lane: "a", kind: "step", title: "Trigger job", detail: provider.trigger },
+    { x: 250, lane: "a", kind: "step", title: "Build", detail: "your job" },
+    { x: 350, lane: "a", kind: "step", title: "Test", detail: "your job" },
+    { x: 450, lane: "a", kind: "step", title: "Deploy", detail: "never gated" },
+    { x: 350, lane: "b", kind: "step", title: "Incremental scan", detail: "3 changed files" },
+    { x: 450, lane: "b", kind: "finding", title: "Finding", detail: "CWE-89 · high" },
+    { x: 550, lane: "b", kind: "step", title: "Fix proposed", detail: "untrusted" },
+    { x: 650, lane: "b", kind: "passed", title: "Checks", detail: "tests not run" },
+    { x: 750, lane: "b", kind: "step", title: "Pull request", detail: "own branch" },
     {
-      at: "+0.4s",
-      lane: "ci",
-      kind: "step",
-      title: `${provider.name} runs the trigger job`,
-      detail: provider.job,
-    },
-    {
-      at: "+1.1s",
-      lane: "ci",
-      kind: "step",
-      fork: true,
-      title: "Push handed to the control plane",
-      detail: "POST /api/v1/ci/push → 202 queued",
-    },
-    {
-      at: "+1.2s",
-      lane: "ci",
-      kind: "step",
-      title: "Your build, tests and deploy carry on",
-      detail: "the trigger never gates your pipeline",
-    },
-    {
-      at: "+2.0s",
-      lane: "plane",
-      kind: "step",
-      title: "Incremental scan",
-      detail: "diff since the last scanned commit · 3 files",
-    },
-    {
-      at: "+6.4s",
-      lane: "plane",
-      kind: "finding",
-      title: "Finding: SQL injection",
-      detail: "CWE-89 · checkout.ts:142 · high",
-    },
-    {
-      at: "you ask",
-      lane: "plane",
-      kind: "step",
-      title: "Fix proposed by the model",
-      detail: "treated as untrusted until checked",
-    },
-    {
-      at: "+38s",
-      lane: "plane",
-      kind: "passed",
-      title: "Deterministic checks",
-      detail: "scope guard passed · static re-scan passed · tests not run",
-    },
-    {
-      at: "you approve",
-      lane: "plane",
-      kind: "step",
-      title: "Pull request on its own branch",
-      detail: "aiscp/fix-cwe-89-checkout",
-    },
-    {
-      at: "you merge",
-      lane: "ci",
+      x: 950,
+      lane: "a",
       kind: "merge",
-      title: "The fix rejoins main",
-      detail: "nothing merges without you",
+      title: "You merge",
+      detail: "only by you",
+      align: "end",
     },
   ];
 }
 
-const FORK_AT = 2;
-const MERGE_AT = 9;
-// Lane centres inside the 3.5rem gutter
-const LANE_X: Record<Lane, string> = { ci: "left-[11px]", plane: "left-[39px]" };
+/** Scroll progress at which a stop's node is reached */
+function reachAt(stop: Stop): number {
+  if (stop.lane === "a") return (stop.x - 50) / 900;
+  return B_START + ((stop.x - 150) / 750) * B_SPAN;
+}
 
-function Node({ step, reached }: { step: RunStep; reached: boolean }) {
-  const filled =
-    step.kind === "finding"
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+
+function Node({ stop, reached }: { stop: Stop; reached: boolean }) {
+  const fill =
+    stop.kind === "finding"
       ? "border-[var(--status-error)] bg-[var(--status-error)]"
-      : step.kind === "passed" || step.kind === "merge"
+      : stop.kind === "passed" || stop.kind === "merge"
         ? "border-[var(--status-ok)] bg-[var(--status-ok)]"
-        : "border-[var(--ink-950)] bg-[var(--ink-950)]";
+        : "border-foreground bg-foreground";
   return (
     <span
+      aria-hidden="true"
+      style={{ left: `${stop.x / 10}%`, top: `${((stop.lane === "a" ? A_Y : B_Y) / 320) * 100}%` }}
       className={cn(
-        "absolute top-[15px] z-10 -translate-x-1/2 rounded-full border-2 transition-colors duration-300",
-        step.kind === "merge" ? "size-4 top-[13px]" : "size-3",
-        step.lane === "ci" ? "left-[12px]" : "left-[40px]",
-        reached ? filled : "border-[var(--ink-300)] bg-card",
+        "absolute -translate-x-1/2 -translate-y-1/2 rounded-full border-2 transition-colors duration-300",
+        stop.kind === "merge" ? "size-5" : "size-3.5",
+        reached ? fill : "border-[var(--band-rail)] bg-background",
       )}
     />
   );
 }
 
-function Gutter({ index, reached }: { index: number; reached: (i: number) => boolean }) {
-  const line = (on: boolean) => (on ? "bg-[var(--ink-950)]" : "bg-[var(--ink-200)]");
-  const inPlane = index > FORK_AT && index < MERGE_AT;
+function Label({ stop, reached }: { stop: Stop; reached: boolean }) {
+  const above = stop.lane === "a";
+  return (
+    <div
+      style={{
+        left: `${stop.x / 10}%`,
+        top: `${(((above ? A_Y - 22 : B_Y + 22) / 320) * 100).toFixed(2)}%`,
+      }}
+      className={cn(
+        "absolute flex w-36 flex-col gap-0.5",
+        above ? "-translate-y-full" : "",
+        stop.align === "end"
+          ? "-translate-x-[calc(100%-0.75rem)] items-end text-right"
+          : "-translate-x-1/2 items-center text-center",
+      )}
+    >
+      <span
+        className={cn(
+          "text-sm leading-5 font-medium transition-colors duration-300",
+          !reached && "text-muted-foreground",
+        )}
+      >
+        {stop.title}
+      </span>
+      <span className="site-data text-xs text-muted-foreground">{stop.detail}</span>
+    </div>
+  );
+}
+
+function Lane({ d, draw }: { d: string; draw: number }) {
   return (
     <>
-      {/* Main lane runs the full height */}
-      <span className={cn("absolute top-0 bottom-0 w-0.5", LANE_X.ci, line(reached(index)))} />
-      {inPlane && (
-        <span className={cn("absolute top-0 bottom-0 w-0.5", LANE_X.plane, line(reached(index)))} />
-      )}
-      {index === FORK_AT && (
-        <>
-          <span className={cn("absolute top-[20px] left-[12px] h-0.5 w-7", line(reached(index)))} />
-          <span
-            className={cn("absolute top-[20px] bottom-0 w-0.5", LANE_X.plane, line(reached(index)))}
-          />
-        </>
-      )}
-      {index === MERGE_AT && (
-        <>
-          <span className={cn("absolute top-0 h-[21px] w-0.5", LANE_X.plane, line(reached(index)))} />
-          <span className={cn("absolute top-[20px] left-[12px] h-0.5 w-7", line(reached(index)))} />
-        </>
-      )}
+      <path d={d} fill="none" stroke="var(--band-rail)" strokeWidth={2} />
+      <path
+        d={d}
+        fill="none"
+        stroke="var(--foreground)"
+        strokeWidth={3}
+        pathLength={1}
+        strokeDasharray="1 1"
+        strokeDashoffset={1 - draw}
+      />
     </>
   );
 }
 
+function Guarantee({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <li className="flex flex-col gap-1.5 border-t pt-5">
+      <span className="text-lg leading-7 font-medium">{title}</span>
+      <span className="text-[15px] leading-6 text-muted-foreground">{children}</span>
+    </li>
+  );
+}
+
+/** The CI/CD band: one push across your pipeline and the control plane. */
 export function CiPipeline() {
   const [providerId, setProviderId] = useState<ProviderId>("github");
   const provider = PROVIDERS[providerId];
-  const run = runFor(provider);
-  // Static resting state is the finished run; scroll scrubs it when motion is allowed.
-  const [reachedCount, setReachedCount] = useState(run.length);
-  const listRef = useRef<HTMLOListElement>(null);
+  const stops = stopsFor(provider);
+  // Resting state is the finished run; scroll scrubs it when motion is allowed.
+  const [progress, setProgress] = useState(1);
+  const diagramRef = useRef<HTMLDivElement>(null);
   const tabRefs = useRef(new Map<ProviderId, HTMLButtonElement>());
   const baseId = useId();
 
   useEffect(() => {
-    const list = listRef.current;
-    if (!list || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const total = run.length;
+    const diagram = diagramRef.current;
+    if (!diagram || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const trigger = ScrollTrigger.create({
-      trigger: list,
-      start: "top 75%",
-      end: "bottom 60%",
-      onUpdate: (self) => setReachedCount(Math.round(self.progress * total)),
+      trigger: diagram,
+      start: "top 80%",
+      end: "bottom 35%",
+      onUpdate: (self) => setProgress(Math.round(self.progress * 200) / 200),
     });
-    setReachedCount(Math.round(trigger.progress * total));
+    setProgress(Math.round(trigger.progress * 200) / 200);
     return () => trigger.kill();
-  }, [run.length]);
+  }, []);
 
-  const reached = (i: number) => i < reachedCount;
-  const done = reachedCount >= run.length;
-  const latest = run[Math.max(0, reachedCount - 1)];
+  const reached = (stop: Stop) => progress >= reachAt(stop) - 0.001;
+  const done = progress >= 1;
+  const latest = [...stops].sort((a, b) => reachAt(b) - reachAt(a)).find(reached);
 
   const onTabKey = (event: KeyboardEvent<HTMLButtonElement>) => {
     const step = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
@@ -245,159 +237,139 @@ export function CiPipeline() {
   };
 
   return (
-    <div className="grid gap-14 lg:grid-cols-12">
-      <div className="flex flex-col gap-6 lg:col-span-5">
-        <div
-          role="tablist"
-          aria-label="CI system"
-          className="flex w-fit flex-wrap gap-1 rounded-[12px] border bg-[var(--ink-100)] p-1"
-        >
-          {ORDER.map((id) => {
-            const p = PROVIDERS[id];
-            const selected = id === providerId;
-            return (
-              <button
-                key={id}
-                ref={(el) => {
-                  if (el) tabRefs.current.set(id, el);
-                }}
-                type="button"
-                role="tab"
-                id={`${baseId}-tab-${id}`}
-                aria-selected={selected}
-                aria-controls={`${baseId}-panel`}
-                tabIndex={selected ? 0 : -1}
-                onClick={() => setProviderId(id)}
-                onKeyDown={onTabKey}
-                className={cn(
-                  "inline-flex min-h-10 items-center gap-2 rounded-[8px] px-3 text-sm font-medium transition-[background-color,color,transform] duration-200 ease-[var(--site-ease-out)] active:scale-[0.97]",
-                  selected
-                    ? "bg-card text-foreground shadow-[0_1px_2px_rgba(23,23,22,0.08)]"
-                    : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {p.name}
-                {p.planned && (
-                  <span className="rounded-[5px] border px-1.5 py-px text-[11px] leading-4 font-normal text-muted-foreground">
-                    Planned
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
-
-        <div
-          id={`${baseId}-panel`}
-          role="tabpanel"
-          aria-labelledby={`${baseId}-tab-${providerId}`}
-          className="overflow-hidden rounded-[14px] border bg-card"
-        >
-          <div className="flex items-center justify-between gap-3 border-b px-4 py-2.5">
-            <span className="site-data truncate text-xs">{provider.file}</span>
-            {provider.planned ? (
-              <span className="shrink-0 text-xs text-muted-foreground">Planned · sketch</span>
-            ) : (
-              <span className="inline-flex shrink-0 items-center gap-1.5 text-xs text-[var(--status-ok)]">
-                <CircleCheck aria-hidden="true" className="size-3.5" />
-                Available · installed for you
-              </span>
-            )}
-          </div>
-          <pre className="site-data overflow-x-auto p-4 text-xs leading-5 text-[var(--ink-800)]">
-            <code>{provider.snippet}</code>
-          </pre>
-        </div>
-
-        <ul className="flex flex-col gap-3 text-[15px] leading-6 text-muted-foreground">
-          <li>
-            <span className="font-medium text-foreground">No checkout.</span> Repository code
-            never runs in the trigger job.
-          </li>
-          <li>
-            <span className="font-medium text-foreground">No token permissions.</span> The job
-            holds only a per-repository trigger token, rotated on reinstall.
-          </li>
-          <li>
-            <span className="font-medium text-foreground">Never in your way.</span> Findings land
-            in the dashboard; your build is not gated.
-          </li>
-        </ul>
-      </div>
-
-      <figure className="flex flex-col gap-3 lg:col-span-7">
-        <div className="overflow-hidden rounded-[14px] border bg-card">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3">
-            <span className="text-sm font-medium">
-              Run on <span className="site-data">main</span> ·{" "}
+    <div className="flex flex-col gap-16">
+      <figure className="flex flex-col gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b pb-4">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+            <span>
+              Run on <span className="site-data">main</span>{" "}
               <span className="site-data text-muted-foreground">a41f9c2</span>
             </span>
-            <span aria-live="polite" className="inline-flex items-center gap-2 text-xs">
-              {done ? (
-                <>
-                  <CircleCheck aria-hidden="true" className="size-3.5 text-[var(--status-ok)]" />
-                  Merged by you
-                </>
-              ) : (
-                <>
-                  <span
-                    aria-hidden="true"
-                    className="site-pulse-dot size-2 rounded-full bg-[var(--ink-950)]"
-                  />
-                  <span className="text-muted-foreground">
-                    {reachedCount === 0 ? "Waiting for a push" : latest?.title}
-                  </span>
-                </>
-              )}
+            <span className="text-muted-foreground">
+              Top lane: {provider.name}
+              {provider.planned && " (planned)"} · bottom lane: AI Security Control Plane
             </span>
           </div>
+          <span aria-live="polite" className="inline-flex items-center gap-2 text-sm">
+            {done ? (
+              <>
+                <CircleCheck aria-hidden="true" className="size-4 text-[var(--status-ok)]" />
+                Merged by you
+              </>
+            ) : (
+              <>
+                <span aria-hidden="true" className="site-pulse-dot size-2 rounded-full bg-foreground" />
+                <span className="text-muted-foreground">{latest?.title ?? "Waiting for a push"}</span>
+              </>
+            )}
+          </span>
+        </div>
 
-          <div className="flex gap-5 border-b px-4 py-2 text-xs text-muted-foreground">
-            <span className="inline-flex items-center gap-2">
-              <span aria-hidden="true" className="h-3 w-0.5 bg-[var(--ink-950)]" />
-              {provider.name}
-              {provider.planned && " (planned)"}
-            </span>
-            <span className="inline-flex items-center gap-2">
-              <span aria-hidden="true" className="ml-3 h-3 w-0.5 bg-[var(--ink-950)]" />
-              AI Security Control Plane
-            </span>
+        <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+          <div ref={diagramRef} className="relative aspect-[1000/320] min-w-[68rem]">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 1000 320"
+              className="absolute inset-0 size-full overflow-visible"
+            >
+              <Lane d={A_PATH} draw={progress} />
+              <Lane d={B_PATH} draw={clamp01((progress - B_START) / B_SPAN)} />
+            </svg>
+            <ol aria-label="One push, step by step">
+              {stops.map((stop) => (
+                <li key={`${stop.lane}-${stop.x}`}>
+                  <Node stop={stop} reached={reached(stop)} />
+                  <Label stop={stop} reached={reached(stop)} />
+                </li>
+              ))}
+            </ol>
           </div>
-
-          <ol ref={listRef} className="px-4 py-3">
-            {run.map((step, index) => (
-              <li
-                key={step.title}
-                className="relative grid grid-cols-[3.5rem_1fr_auto] items-start gap-x-3"
-              >
-                <div aria-hidden="true" className="relative self-stretch">
-                  <Gutter index={index} reached={reached} />
-                  <Node step={step} reached={reached(index)} />
-                </div>
-                <div className="flex min-w-0 flex-col gap-0.5 py-2.5">
-                  <span
-                    className={cn(
-                      "text-[15px] leading-6 font-medium transition-colors duration-300",
-                      !reached(index) && "text-muted-foreground",
-                    )}
-                  >
-                    {step.title}
-                  </span>
-                  <span className="site-data truncate text-xs text-muted-foreground">
-                    {step.detail}
-                  </span>
-                </div>
-                <span className="site-data py-3 text-xs text-muted-foreground tabular-nums">
-                  {step.at}
-                </span>
-              </li>
-            ))}
-          </ol>
         </div>
         <figcaption className="text-xs text-muted-foreground">
-          Example data · one push, from your CI to a merged fix. Scroll to run it.
+          Example data · one push, from your CI to a merged fix.
         </figcaption>
       </figure>
+
+      <div className="grid gap-12 lg:grid-cols-12">
+        <div className="flex flex-col gap-4 lg:col-span-7">
+          <div
+            role="tablist"
+            aria-label="CI system"
+            className="flex w-fit flex-wrap gap-1 rounded-[12px] border bg-card p-1"
+          >
+            {ORDER.map((id) => {
+              const p = PROVIDERS[id];
+              const selected = id === providerId;
+              return (
+                <button
+                  key={id}
+                  ref={(el) => {
+                    if (el) tabRefs.current.set(id, el);
+                  }}
+                  type="button"
+                  role="tab"
+                  id={`${baseId}-tab-${id}`}
+                  aria-selected={selected}
+                  aria-controls={`${baseId}-panel`}
+                  tabIndex={selected ? 0 : -1}
+                  onClick={() => setProviderId(id)}
+                  onKeyDown={onTabKey}
+                  className={cn(
+                    "inline-flex min-h-10 items-center gap-2 rounded-[8px] px-3 text-sm font-medium transition-[background-color,color,transform] duration-200 ease-[var(--site-ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] active:scale-[0.97]",
+                    selected
+                      ? "bg-foreground text-background"
+                      : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {p.name}
+                  {p.planned && (
+                    <span
+                      className={cn(
+                        "rounded-[5px] border px-1.5 py-px text-[11px] leading-4 font-normal",
+                        selected ? "border-background/30" : "",
+                      )}
+                    >
+                      Planned
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          <div
+            id={`${baseId}-panel`}
+            role="tabpanel"
+            aria-labelledby={`${baseId}-tab-${providerId}`}
+            className="overflow-hidden rounded-[14px] border bg-card"
+          >
+            <div className="flex items-center justify-between gap-3 border-b px-4 py-2.5">
+              <span className="site-data truncate text-xs">{provider.file}</span>
+              {provider.planned ? (
+                <span className="shrink-0 text-xs text-muted-foreground">Planned · sketch</span>
+              ) : (
+                <span className="inline-flex shrink-0 items-center gap-1.5 text-xs text-[var(--status-ok)]">
+                  <CircleCheck aria-hidden="true" className="size-3.5" />
+                  Available · installed for you
+                </span>
+              )}
+            </div>
+            <pre className="site-data overflow-x-auto p-4 text-xs leading-5 text-[var(--ink-200)]">
+              <code>{provider.snippet}</code>
+            </pre>
+          </div>
+        </div>
+
+        <ul className="flex flex-col gap-6 lg:col-span-4 lg:col-start-9">
+          <Guarantee title="No checkout">Repository code never runs in the trigger job.</Guarantee>
+          <Guarantee title="No token permissions">
+            The job holds only a per-repository trigger token, rotated on reinstall.
+          </Guarantee>
+          <Guarantee title="Never in your way">
+            Findings land in the dashboard. Your build, tests and deploy are not gated.
+          </Guarantee>
+        </ul>
+      </div>
     </div>
   );
 }
