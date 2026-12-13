@@ -42,7 +42,7 @@ describe("LoginForm", () => {
     vi.stubGlobal("fetch", fetchMock);
     render(<LoginForm />);
     await submit();
-    await waitFor(() => expect(replace).toHaveBeenCalledWith("/"));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/dashboard"));
     const request = fetchMock.mock.calls[0][0] as Request;
     expect(new URL(request.url).pathname).toBe("/api/v1/auth/login");
     expect(request.method).toBe("POST");
@@ -52,9 +52,9 @@ describe("LoginForm", () => {
 
   it.each([
     ["/settings", "/settings"],
-    ["//evil.example", "/"],
-    ["https://evil.example", "/"],
-    [null, "/"],
+    ["//evil.example", "/dashboard"],
+    ["https://evil.example", "/dashboard"],
+    [null, "/dashboard"],
   ])("navigates for next=%s to %s", async (next, expected) => {
     nextParam = next;
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(jsonResponse({ email: "a@b.co", csrf_token: "t" })));

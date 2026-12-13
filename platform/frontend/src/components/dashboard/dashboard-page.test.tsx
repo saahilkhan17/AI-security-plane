@@ -1,7 +1,7 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import DashboardPage from "@/app/(app)/page";
+import DashboardPage from "@/app/(app)/dashboard/page";
 import { jsonResponse, renderWithClient } from "@/test-utils";
 
 import { overview } from "./fixtures";

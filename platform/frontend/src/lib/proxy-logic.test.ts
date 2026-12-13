@@ -8,18 +8,19 @@ describe("decideRedirect", () => {
     expect(decideRedirect("/findings", false)).toBe("/login");
   });
 
-  it("sends unauthenticated visitors at the root to the public site, and lets the dashboard through with a cookie", () => {
+  it("always sends the root to the public site, even with a session cookie", () => {
     expect(decideRedirect("/", false)).toBe("/product");
-    expect(decideRedirect("/", true)).toBeNull();
+    expect(decideRedirect("/", true)).toBe("/product");
   });
 
   it("lets visitors with a session cookie through", () => {
-    expect(decideRedirect("/", true)).toBeNull();
+    expect(decideRedirect("/dashboard", true)).toBeNull();
+    expect(decideRedirect("/dashboard", false)).toBe("/login");
     expect(decideRedirect("/settings", true)).toBeNull();
   });
 
   it("keeps authenticated visitors off /login", () => {
-    expect(decideRedirect("/login", true)).toBe("/");
+    expect(decideRedirect("/login", true)).toBe("/dashboard");
     expect(decideRedirect("/login", false)).toBeNull();
   });
 
@@ -32,9 +33,9 @@ describe("decideRedirect", () => {
   });
 
   it("still keeps a plain /login visit with a cookie off the form", () => {
-    expect(decideRedirect("/login", true, "")).toBe("/");
-    expect(decideRedirect("/login", true, "?next=%2Fsettings")).toBe("/");
-    expect(decideRedirect("/login", true, "?reason=other")).toBe("/");
+    expect(decideRedirect("/login", true, "")).toBe("/dashboard");
+    expect(decideRedirect("/login", true, "?next=%2Fsettings")).toBe("/dashboard");
+    expect(decideRedirect("/login", true, "?reason=other")).toBe("/dashboard");
   });
 
   it("lets unauthenticated visitors reach the public /product pages", () => {
@@ -43,7 +44,7 @@ describe("decideRedirect", () => {
     expect(decideRedirect("/product/security-model", false)).toBeNull();
     // Logged-in visitors can view them too; the /login bounce below is unchanged.
     expect(decideRedirect("/product", true)).toBeNull();
-    expect(decideRedirect("/login", true)).toBe("/");
+    expect(decideRedirect("/login", true)).toBe("/dashboard");
   });
 
   it("does not widen the public allowlist beyond the /product prefix", () => {

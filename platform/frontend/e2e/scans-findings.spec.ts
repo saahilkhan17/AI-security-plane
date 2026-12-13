@@ -145,7 +145,7 @@ test("full scan, cancel flow, findings triage, secret canary isolation, and incr
   expect(await page.content()).not.toContain(SECRET_CANARY);
 
   // (6) Dashboard Open findings card shows non-zero open count (INJ-CMD-PY)
-  await page.goto("/");
+  await page.goto("/dashboard");
   await expect(page.getByRole("heading", { level: 2, name: "Open findings" })).toBeVisible();
   await expect(page.getByText("1 open")).toBeVisible();
 });

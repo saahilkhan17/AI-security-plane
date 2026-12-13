@@ -43,7 +43,7 @@ interface NavItem {
 }
 
 export const MAIN_NAV: NavItem[] = [
-  { href: "/", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/repositories", label: "Repositories", icon: FolderGit2 },
   { href: "/findings", label: "Findings", icon: ShieldAlert },
   { href: "/analytics", label: "Analytics", icon: ChartColumn },
@@ -63,7 +63,7 @@ export function pageTitle(pathname: string): string {
 }
 
 function isActive(pathname: string, href: string): boolean {
-  return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+  return pathname === href || pathname.startsWith(`${href}/`);
 }
 
 function NavLink({ item, pathname }: { item: NavItem; pathname: string }) {

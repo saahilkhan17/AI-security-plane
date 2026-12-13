@@ -3,8 +3,11 @@ const STATIC_FILE = /\.[a-z0-9]+$/i;
 /** Public marketing pages live under this prefix and never require a session. Segment-boundary only. */
 const PUBLIC_PREFIX = "/product";
 
-/** Marketing home: logged-out visitors land here; logged-in visitors go to the dashboard. */
+/** Marketing home: every visit to / lands here, signed in or not. */
 export const PUBLIC_HOME = "/product";
+
+/** The app's home: where sign-in and the sidebar's Dashboard link go. */
+export const APP_HOME = "/dashboard";
 
 function isPublicPath(pathname: string): boolean {
   return pathname === PUBLIC_PREFIX || pathname.startsWith(`${PUBLIC_PREFIX}/`);
@@ -36,12 +39,12 @@ export function decideRedirect(
     // The backend already rejected this session: the cookie (if still present) is dead, so the
     // form must stay reachable instead of bouncing to / and back (FE-CR-01).
     if (sessionRejected(search)) return null;
-    return hasSessionCookie ? "/" : null;
+    return hasSessionCookie ? APP_HOME : null;
   }
-  // Marketing home: logged-out visitors see the public site; logged-in visitors
-  // go straight to the dashboard. This replaces the old login bounce for "/" only.
+  // The root is always the public site; the app lives under APP_HOME. A stale
+  // cookie can no longer turn a first visit into a login bounce.
   if (pathname === "/") {
-    return hasSessionCookie ? null : PUBLIC_HOME;
+    return PUBLIC_HOME;
   }
   return hasSessionCookie ? null : "/login";
 }

@@ -11,7 +11,7 @@ import { problemResponse } from "@/test-utils";
 
 const replace = vi.fn();
 const redirect = vi.fn();
-let pathname = "/";
+let pathname = "/dashboard";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ replace }),
@@ -35,7 +35,7 @@ describe("AppSidebar", () => {
     replace.mockReset();
     redirect.mockReset();
     vi.spyOn(navigation, "hardRedirect").mockImplementation(redirect);
-    pathname = "/";
+    pathname = "/dashboard";
     setCsrfToken("csrf-abc");
   });
 
@@ -52,7 +52,7 @@ describe("AppSidebar", () => {
     ]);
     expect(screen.getByRole("link", { name: /Analytics/ })).toHaveAttribute("href", "/analytics");
     expect(PAGE_TITLES["/analytics"]).toBe("Analytics");
-    expect(screen.getByRole("link", { name: /Dashboard/ })).toHaveAttribute("href", "/");
+    expect(screen.getByRole("link", { name: /Dashboard/ })).toHaveAttribute("href", "/dashboard");
     expect(screen.getByRole("link", { name: /Findings/ })).toHaveTextContent("Findings");
     expect(screen.getByRole("link", { name: /Findings/ })).not.toHaveTextContent("Soon");
     expect(screen.getByRole("link", { name: /Pipelines/ })).toHaveTextContent("Soon");

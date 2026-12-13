@@ -41,9 +41,10 @@ test("public site -> sign in -> dashboard -> logout", async ({ page }) => {
   await page.goto("/findings");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 
-  // Logged-in root renders the dashboard directly (no public bounce).
+  // Signed in, the root is still the public site; the app lives at /dashboard.
   await page.goto("/");
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/product$/);
+  await page.goto("/dashboard");
   await expect(page.getByRole("heading", { name: "Dashboard", level: 1 })).toBeVisible();
 
   // Logout returns to the login page (existing behaviour, unchanged).

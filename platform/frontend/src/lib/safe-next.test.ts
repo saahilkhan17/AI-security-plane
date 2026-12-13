@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { safeNextPath } from "./safe-next";
 
 describe("safeNextPath", () => {
-  it.each(["/settings", "/settings?tab=ai", "/", "/repositories#x", "/productx"])("keeps %s", (raw) => {
+  it.each(["/settings", "/settings?tab=ai", "/dashboard", "/repositories#x", "/productx"])("keeps %s", (raw) => {
     expect(safeNextPath(raw)).toBe(raw);
   });
 
@@ -20,7 +20,8 @@ describe("safeNextPath", () => {
     "/\t/evil.example",
     "/product",
     "/product/how-it-works",
+    "/",
   ])("rejects %j", (raw) => {
-    expect(safeNextPath(raw)).toBe("/");
+    expect(safeNextPath(raw)).toBe("/dashboard");
   });
 });

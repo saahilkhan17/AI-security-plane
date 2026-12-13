@@ -116,7 +116,7 @@ test("small-screen menu reaches the public pages", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toContainText("evidence at every step");
 });
 
-test("logged-in visitors can view public pages, and /login still bounces home", async ({
+test("logged-in visitors can view public pages, and /login still bounces to the dashboard", async ({
   page,
 }) => {
   test.skip(!EMAIL || !PASSWORD, "requires AISCP_E2E_EMAIL / AISCP_E2E_PASSWORD");
@@ -125,11 +125,11 @@ test("logged-in visitors can view public pages, and /login still bounces home", 
   await page.getByLabel("Email").fill(EMAIL as string);
   await page.getByLabel("Password").fill(PASSWORD as string);
   await page.getByRole("button", { name: "Log in" }).click();
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/dashboard$/);
 
   await page.goto("/product");
   await expect(page.getByRole("heading", { name: HEADLINE, level: 1 })).toBeVisible();
 
   await page.goto("/login");
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/dashboard$/);
 });
