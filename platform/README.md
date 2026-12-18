@@ -1,5 +1,7 @@
 # AI Security Control Plane - platform
 
+**Author/owner:** Saahil Khan Mehar ([github.com/saahilkhan17](https://github.com/saahilkhan17))
+
 This directory holds the application itself: single-user login, encrypted settings, GitHub
 repository management, worker-based hybrid (LLM + regex pattern) & secret scanning, findings triage, and
 scan reports.
