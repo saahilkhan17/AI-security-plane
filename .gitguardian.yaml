@@ -1,0 +1,7 @@
+version: 2
+secret:
+  ignored_paths:
+    - "platform/backend/tests/**"
+    - "platform/frontend/e2e/**"
+    - "platform/frontend/src/**/*.test.*"
+    - "platform/frontend/src/components/remediation/test-api.ts"

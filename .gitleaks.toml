@@ -1,0 +1,11 @@
+title = "AI Security Control Plane gitleaks config"
+[extend]
+useDefault = true
+[[allowlists]]
+description = "Test canary fixtures - fake secrets used to verify scanner/redaction"
+paths = [
+  '''platform/backend/tests/''',
+  '''platform/frontend/e2e/''',
+  '''\.test\.(ts|tsx)$''',
+  '''platform/frontend/src/components/remediation/test-api\.ts$''',
+]
