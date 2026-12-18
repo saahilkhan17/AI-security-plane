@@ -14,6 +14,17 @@ export const metadata: Metadata = {
   title: "Architecture",
   description:
     "How AI Security Plane is put together: a deterministic control plane over PostgreSQL job queues, with the model limited to proposals and merges reserved for operators.",
+  alternates: {
+    canonical: "/product/architecture",
+  },
+  openGraph: {
+    title: "Architecture | AI Security Plane",
+    description:
+      "How AI Security Plane is put together: a deterministic control plane over PostgreSQL job queues, with the model limited to proposals and merges reserved for operators.",
+    type: "website",
+    url: "/product/architecture",
+    images: ["/og/product.png"],
+  },
 };
 
 const FLOW = [

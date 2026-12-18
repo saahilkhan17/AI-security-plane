@@ -8,6 +8,17 @@ export const metadata: Metadata = {
   title: "How it works",
   description:
     "From repository connection to deterministic validation and a human-controlled merge: the exact workflow AI Security Control Plane runs today.",
+  alternates: {
+    canonical: "/product/how-it-works",
+  },
+  openGraph: {
+    title: "How it works | AI Security Plane",
+    description:
+      "From repository connection to deterministic validation and a human-controlled merge: the exact workflow AI Security Control Plane runs today.",
+    type: "website",
+    url: "/product/how-it-works",
+    images: ["/og/product.png"],
+  },
 };
 
 const SCANNER_FACTS = [

@@ -13,6 +13,17 @@ export const metadata: Metadata = {
   title: "Security model",
   description:
     "Deterministic orchestration, untrusted model output, backend-held secrets, honest validation verdicts, and merges that require an operator.",
+  alternates: {
+    canonical: "/product/security-model",
+  },
+  openGraph: {
+    title: "Security model | AI Security Plane",
+    description:
+      "Deterministic orchestration, untrusted model output, backend-held secrets, honest validation verdicts, and merges that require an operator.",
+    type: "website",
+    url: "/product/security-model",
+    images: ["/og/product.png"],
+  },
 };
 
 const PRINCIPLES: Principle[] = [
